@@ -5,7 +5,7 @@ import logging
 from flask import Blueprint, request
 
 from server import db
-from server.api import fail, handle_errors, ok, roles_required
+from server.api import fail, handle_errors, json_body, ok, roles_required
 from bson.errors import InvalidId
 from bson.objectid import ObjectId
 from pymongo import ReturnDocument
@@ -80,7 +80,7 @@ def next_bill_number(user):
 @handle_errors
 def save_bill(user):
     """Record a finalised bill."""
-    payload = request.get_json(silent=True) or {}
+    payload = json_body()
     fields, error = validate_bill(payload)
     if fields is None:
         return fail(error, 400)

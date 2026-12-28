@@ -119,7 +119,7 @@ export default function useSalesStats(bills, { mode, customDate, rangeFrom, rang
         category,
         qty: d.qty,
         bills: d.bills.size,
-        total: Math.round(d.total),
+        total: d.total,
         share: categoryEarned > 0 ? (d.total / categoryEarned) * 100 : 0,
       }))
       .sort((a, b) => b.total - a.total);

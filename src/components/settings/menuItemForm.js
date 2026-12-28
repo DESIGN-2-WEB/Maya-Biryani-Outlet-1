@@ -20,7 +20,7 @@ export function sizesFromItem(item) {
 // A picture link must be one the browser can load: a web address, a stored
 // upload or an embedded image. Checked here so the admin gets a clear message
 // instead of the browser's own "Please enter a URL" bubble.
-export function imageError(imageUrl) {
+function imageError(imageUrl) {
   const value = imageUrl.trim();
   if (!value || /^(https?:\/\/|data:image\/)/i.test(value)) return '';
   return 'The image link must start with http:// or https:// (or leave it empty).';

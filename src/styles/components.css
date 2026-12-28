@@ -251,29 +251,6 @@
   margin-top: 4px;
 }
 
-.confirm-modal {
-  max-width: 420px;
-  text-align: center;
-}
-
-.confirm-modal h3 {
-  margin: 0 0 8px;
-  color: var(--text-strong);
-  font-size: 18px;
-}
-
-.confirm-modal p {
-  margin: 0 0 8px;
-  color: var(--line-strong);
-  font-size: 14px;
-}
-
-.confirm-detail {
-  font-size: 12px;
-  color: var(--muted);
-  font-style: italic;
-}
-
 .confirm-warning {
   padding: 10px 12px;
   background: var(--danger-soft);
@@ -283,8 +260,6 @@
   font-size: 12px;
   color: var(--danger-soft-text);
 }
-
-/* --- header / login ----------------------------------------------------- */
 
 /* --- analytics ---------------------------------------------------------- */
 
@@ -514,12 +489,6 @@ html[data-theme='dark'] .tabs button:not(.active) {
   margin: 0;
   overflow: hidden;
   text-overflow: ellipsis;
-}
-
-.confirm-detail {
-  font-size: 12px;
-  color: var(--muted);
-  font-style: italic;
 }
 
 /* --- header action cluster ---------------------------------------------- */

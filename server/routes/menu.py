@@ -10,7 +10,7 @@ from flask import Blueprint, request
 from pymongo import UpdateOne
 
 from server import db
-from server.api import fail, handle_errors, ok, roles_required
+from server.api import fail, handle_errors, json_body, ok, roles_required
 from server.roles import ADMIN, CASHIER, ROLES
 from server.timeutil import utc_now
 from server.validation import CUSTOM_CATEGORY, MAX_NAME_CHARS, on_menu, parse_price
@@ -128,7 +128,7 @@ def list_items(user):
 @handle_errors
 def save_item_order(user):
     """Persist the menu card order chosen in Item view."""
-    data = request.get_json(silent=True) or {}
+    data = json_body()
     raw_ids = data.get("itemIds")
     if not isinstance(raw_ids, list) or not raw_ids:
         return fail("A non-empty list of itemIds is required", 400)
@@ -213,7 +213,7 @@ def update_item(user, name):
     if not existing:
         return fail("Item not found", 404)
 
-    data = request.get_json(silent=True) or {}
+    data = json_body()
     updates: dict = {}
 
     new_name = str(data.get("name", "")).strip()
@@ -297,7 +297,7 @@ def _next_position() -> int:
 @roles_required(ADMIN)
 @handle_errors
 def create_category(user):
-    name = str((request.get_json(silent=True) or {}).get("name", "")).strip().lower()
+    name = str(json_body().get("name", "")).strip().lower()
     if not name:
         return fail("Category name is required", 400)
     if len(name) > MAX_NAME_CHARS:
@@ -325,7 +325,7 @@ def save_category_order(user):
     use gets its own category entry, as ``_ensure_category`` would give it;
     a name nothing uses is ignored rather than created.
     """
-    data = request.get_json(silent=True) or {}
+    data = json_body()
     raw_names = data.get("names")
     if not isinstance(raw_names, list) or not raw_names:
         return fail("A non-empty list of category names is required", 400)

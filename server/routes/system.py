@@ -2,11 +2,11 @@
 
 import logging
 
-from flask import Blueprint, jsonify, request
+from flask import Blueprint, jsonify
 
 from server import db, killswitch, settings
 from server.roles import ADMIN
-from server.api import fail, handle_errors, ok, roles_required
+from server.api import fail, handle_errors, json_body, ok, roles_required
 
 logger = logging.getLogger(__name__)
 
@@ -54,7 +54,7 @@ def restaurant_settings():
 @handle_errors
 def update_restaurant_settings(user):
     """Management -> Restaurant: name, tagline, owner, address, phones, GSTIN."""
-    data = request.get_json(silent=True) or {}
+    data = json_body()
     fields, error = settings.clean_editable({k: data[k] for k in settings.EDITABLE if k in data})
     if fields is None:
         return fail(error, 400)

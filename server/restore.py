@@ -23,6 +23,7 @@ re-created under the same name since the backup) is skipped and counted.
 import gzip
 import io
 import logging
+import zlib
 
 from bson import json_util
 from pymongo import InsertOne, ReplaceOne
@@ -61,8 +62,11 @@ class RestoreError(ValueError):
 def read_backup(raw: bytes) -> dict:
     """The backup document in a .json.gz (or plain .json) file."""
     if raw[:2] == b"\x1f\x8b":
-        with gzip.GzipFile(fileobj=io.BytesIO(raw)) as unpacked:
-            raw = unpacked.read(MAX_UNPACKED_BYTES + 1)
+        try:
+            with gzip.GzipFile(fileobj=io.BytesIO(raw)) as unpacked:
+                raw = unpacked.read(MAX_UNPACKED_BYTES + 1)
+        except (OSError, EOFError, zlib.error) as exc:
+            raise RestoreError("The backup file is damaged or incomplete") from exc
         if len(raw) > MAX_UNPACKED_BYTES:
             raise RestoreError("The backup file is too large to load")
     try:

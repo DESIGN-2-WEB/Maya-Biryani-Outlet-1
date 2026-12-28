@@ -24,7 +24,7 @@ export default function AnalyticsCategories({ rows = [] }) {
             <li key={row.category} className="category-row">
               <div className="category-row-head">
                 <span className="category-name">{row.category}</span>
-                <span className="category-amount">{rupees(row.total)}</span>
+                <span className="category-amount">{rupees(Math.round(row.total))}</span>
               </div>
               <div className="category-bar" aria-hidden="true">
                 <span style={{ width: `${top > 0 ? (row.total / top) * 100 : 0}%` }} />

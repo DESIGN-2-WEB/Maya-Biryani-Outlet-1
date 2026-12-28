@@ -4,6 +4,7 @@ what a cashier may add to the menu. No database or server needed.
     python -m unittest tests.input_test
 """
 
+import gzip
 import io
 import json
 import unittest
@@ -19,6 +20,7 @@ from werkzeug.datastructures import MultiDict
 from server import api, db
 from server.db import BILL_RETENTION_DAYS
 from server.reports import build_sales_workbook
+from server.restore import RestoreError, read_backup
 from server.routes import bills, menu
 from server.routes.bills import MAX_PAGE_SIZE, bills_query
 from server.security import hash_password, verify_account
@@ -46,6 +48,11 @@ class BillInputTest(unittest.TestCase):
     def test_quantities_out_of_range_are_refused(self):
         for qty in ("NaN", "Infinity", "0", "-1", "1e30"):
             self.assertIsNone(self._bill(f'{{"name": "Tea", "price": 1, "qty": {qty}}}'), qty)
+
+    def test_a_discount_is_rounded_to_whole_rupees_like_the_till(self):
+        for price, discount, total in ((155, 5, 147), (150, 5, 142), (99.5, 10, 89.5), (200, 0, 200)):
+            bill = self._bill(f'{{"name": "Rice", "price": {price}, "qty": 1}}', f', "discount": {discount}')
+            self.assertEqual(bill["total"], total)
 
     def test_a_discount_that_is_not_a_number_is_refused(self):
         self.assertIsNone(self._bill(extra=', "discount": NaN'))
@@ -237,6 +244,32 @@ class MissingAccountTest(unittest.TestCase):
         with mock.patch("server.security.bcrypt.checkpw", return_value=True) as check:
             self.assertFalse(verify_account("anything", None))
         check.assert_called_once()
+
+
+class OddRequestTest(unittest.TestCase):
+    def test_json_that_is_not_an_object_counts_as_empty(self):
+        app = Flask(__name__)
+        for body, expected in (("[1]", {}), ('"x"', {}), ("not json", {}), ('{"a": 1}', {"a": 1})):
+            with app.test_request_context(method="POST", data=body, content_type="application/json"):
+                self.assertEqual(api.json_body(), expected)
+
+    def test_a_damaged_backup_is_refused(self):
+        whole = gzip.compress(b'{"format": "restaurant-pos-backup"}' * 50)
+        for damaged in (whole[:-12], whole[:12] + b"\xff" * 20, b"\x1f\x8b"):
+            with self.assertRaises(RestoreError):
+                read_backup(damaged)
+
+
+class ReconnectTest(unittest.TestCase):
+    def test_a_failed_start_is_tried_again_but_not_on_every_request(self):
+        with mock.patch.multiple(db, client=None, _retry_at=100.0), \
+                mock.patch.object(db, "connect") as connect, \
+                mock.patch("server.db.time.monotonic", return_value=99.0) as clock:
+            self.assertFalse(db.available())
+            connect.assert_not_called()
+            clock.return_value = 101.0
+            db.available()
+            connect.assert_called_once()
 
 
 if __name__ == "__main__":

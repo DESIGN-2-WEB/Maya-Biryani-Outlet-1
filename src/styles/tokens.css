@@ -10,7 +10,6 @@
 :root {
   /* Surfaces: night indigo */
   --bg: #130D2B;
-  --bg-2: #0C081D;
   --panel: #1C1440;
   --card-bg: #251B52;
   /* The banner strip. */
@@ -40,9 +39,6 @@
   --primary: #D9BC00;
   --accent-soft: rgba(250, 223, 18, 0.16);
   --accent-soft-text: #FFE84D;
-  --brand-s: #FADF12;
-  --brand-amp: #FFFFFF;
-  --brand-h: #FADF12;
   /* Accent as an rgb triplet so tints can be built with rgba(var(--accent-rgb), …). */
   --accent-rgb: 250, 223, 18;
   --gold: #FFE84D;
@@ -52,7 +48,6 @@
   /* Text on a yellow surface: dark ink in both themes. */
   --gold-contrast: #1E1250;
   --red: #D84335;
-  --green: #35A06F;
   --hover-glow: rgba(250, 223, 18, 0.28);
 
   /* Status */
@@ -72,8 +67,6 @@
   --info-soft-text: #A8C8F0;
   --ready: #4ade80;
   --ready-strong: #22c55e;
-  --amber: #f59e0b;
-  --amber-strong: #d97706;
 
   /* Lines & shadows */
   --line: rgba(255, 255, 255, 0.14);
@@ -93,19 +86,16 @@
   --paper-2: #E9E6F4;
 
   /* Text that sits on the indigo banner (both themes). */
-  --header-ink: rgba(255, 252, 225, 0.94);
   /* Focus rings and soft highlights. */
   --focus: rgba(250, 223, 18, 0.45);
 
   /* Print (thermal receipt) — always paper */
-  --print-bg: #fff;
   --print-text: #000;
 }
 
 html[data-theme='light'] {
   /* Surfaces: white */
   --bg: #F5F4FA;
-  --bg-2: #E8E6F3;
   --panel: #EEECF7;
   --card-bg: #FFFFFF;
   /* Same indigo banner in both themes. */
@@ -135,9 +125,6 @@ html[data-theme='light'] {
   --primary: #301D77;
   --accent-soft: rgba(60, 42, 152, 0.09);
   --accent-soft-text: #301D77;
-  --brand-s: #FADF12;
-  --brand-amp: #150D33;
-  --brand-h: #3C2A98;
   --accent-rgb: 60, 42, 152;
   --gold: #FADF12;
   --gold-dark: #E0C400;
@@ -146,7 +133,6 @@ html[data-theme='light'] {
   /* Yellow surfaces still need dark ink on the light palette. */
   --gold-contrast: #1E1250;
   --red: #C62828;
-  --green: #1E7A34;
   --hover-glow: rgba(224, 196, 0, 0.30);
 
   /* Status */
@@ -165,8 +151,6 @@ html[data-theme='light'] {
   --info-soft-text: #274B79;
   --ready: #15803D;
   --ready-strong: #166534;
-  --amber: #B45309;
-  --amber-strong: #92400E;
 
   /* Lines & shadows */
   --line: rgba(30, 18, 80, 0.16);
@@ -186,6 +170,5 @@ html[data-theme='light'] {
   --paper-2: #F2F0FA;
 
   /* Text on the indigo banner, as in the dark theme. */
-  --header-ink: rgba(255, 252, 225, 0.94);
   --focus: rgba(224, 196, 0, 0.45);
 }

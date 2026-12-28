@@ -47,11 +47,26 @@ keys and documents are not part of this one.
   comes back from a backup has no password until a new one is set.
 - **Python packages** are fixed to the versions that were tested.
 
+## 29 Dec 2026: Ready for Vercel
+
+- **Discounts** are saved in whole rupees, as the till prints them. Before, ₹155
+  less 5% printed ₹147 and was saved as ₹147.25.
+- **Database:** if it cannot be reached when the API starts, the next request
+  tries again. Before, that copy of the API kept failing.
+- **Malformed requests** and damaged backup files get a clear refusal instead of
+  a server error.
+- `MONGO_DB_NAME` is in the list of variables to set on Vercel.
+- **After an update** of the live site, a till left open reloads itself when it
+  needs a page from the new version. Before, Analytics opened blank.
+- The login page no longer repeats "An Andhra Original" under the logo, and the
+  tagline is now "An Andhra Original" everywhere.
+- Unused styles, a delete pop-up that could not open and the old round logo
+  were removed.
+
 ### Open items
 
-- Create the database, set `MONGO_URI` and run the starter.
-- Then run `tests/bill_number_test.py` and `tests/smoke_test.py`, and print one
-  bill on the real printer. None of these has been done for this project.
+- Deploy to Vercel (README, Deploy to Vercel) and print one bill on the real
+  printer.
 - Add the menu items and prices, the phone number and, if there is one, the GST
   number.
 - Code: https://github.com/DESIGN-2-WEB/Maya-Biryani-Outlet-1

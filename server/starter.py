@@ -32,7 +32,7 @@ SETTINGS = {
     "name": "Maaya Biryani",
     "title": "Maaya Biryani",
     "shortName": "Maaya Biryani",
-    "tagline": "Biryani untey life set anthe",
+    "tagline": "An Andhra Original",
     "billTagline": "An Andhra Original",
     "location": "Near ANITS College, opp. Akshari Kakathiya Apartment, Tagarapuvalasa",
     "owner": "Veera Sai Koushik",

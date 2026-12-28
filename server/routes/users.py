@@ -14,10 +14,10 @@ import re
 
 from bson.errors import InvalidId
 from bson.objectid import ObjectId
-from flask import Blueprint, request
+from flask import Blueprint
 
 from server import db
-from server.api import fail, forget_user, handle_errors, ok, roles_required
+from server.api import fail, forget_user, handle_errors, json_body, ok, roles_required
 from server.roles import ADMIN, ROLES, SYSADMIN, can_manage
 from server.security import can_view_passwords, open_password, password_fields, password_problem
 from server.timeutil import to_iso, utc_now
@@ -81,7 +81,7 @@ def list_users(user):
 @roles_required(ADMIN)
 @handle_errors
 def create_user(user):
-    data = request.get_json(silent=True) or {}
+    data = json_body()
     username = str(data.get("username", "")).strip()
     email = str(data.get("email", "")).strip().lower()
     role = str(data.get("role", "")).strip().lower()
@@ -158,7 +158,7 @@ def reset_password(user, user_id):
     target, error = _managed_target(user, user_id)
     if error:
         return error
-    password = (request.get_json(silent=True) or {}).get("password", "")
+    password = json_body().get("password", "")
     problem = password_problem(password, target.get("role"))
     if problem:
         return fail(problem, 400)

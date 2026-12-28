@@ -122,11 +122,6 @@ html[data-theme='light'] .lg-page {
   width: auto;
   height: clamp(88px, 17vh, 148px);
 }
-.lg-tagline {
-  margin-top: clamp(6px, 1.2vh, 12px);
-  font-size: 0.92rem;
-  font-weight: 700;
-}
 /* Owner, address and phone: a small labelled list under the name. */
 .lg-details {
   display: grid;
@@ -697,10 +692,6 @@ html[data-theme='light'] .lg-page {
   }
   .lg-logo {
     height: clamp(56px, 11vh, 92px);
-  }
-  .lg-tagline {
-    margin-top: 4px;
-    font-size: 0.82rem;
   }
   .lg-details {
     gap: clamp(2px, 0.6vh, 6px);

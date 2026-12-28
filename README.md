@@ -223,6 +223,7 @@ security headers.
    | Key | Value |
    |---|---|
    | `MONGO_URI` | from `.env` |
+   | `MONGO_DB_NAME` | `maaya_biryani` (required: the address above has no database name) |
    | `JWT_SECRET_KEY` | from `.env` |
    | `PASSWORD_VIEW_KEY` | from `.env` (exactly the same value) |
 
@@ -479,7 +480,7 @@ src/                       React web app
                            modals/, receipt/, settings/ (menu and category dialogs), management/
   pages/                   billing/ (BillingApp, BillingDashboard, ManagementPage, analytics/),
                            sysadmin/ (sign-in, accounts, Backup & restore, reports)
-  utils/                   format, install, zoom, sizes, download, dateRange, contextMenu
+  utils/                   format, install, zoom, sizes, download, dateRange, contextMenu, staleVersion
 
 public/                    icons, favicon, robots.txt, app manifest, service worker
 brand/logo-original.png    the logo the icons are made from (scripts/make_app_icons.py)

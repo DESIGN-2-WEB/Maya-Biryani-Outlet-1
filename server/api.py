@@ -8,7 +8,7 @@ from datetime import datetime, timezone
 
 from bson.errors import InvalidId
 from bson.objectid import ObjectId
-from flask import jsonify
+from flask import jsonify, request
 from flask_jwt_extended import get_jwt, get_jwt_identity, jwt_required
 
 from server import db, killswitch
@@ -38,6 +38,12 @@ def compress_json(response, accept_encoding: str):
             response.headers["Content-Encoding"] = "gzip"
             response.headers.add("Vary", "Accept-Encoding")
     return response
+
+
+def json_body() -> dict:
+    """The request's JSON object; empty when it is missing or anything else."""
+    data = request.get_json(silent=True)
+    return data if isinstance(data, dict) else {}
 
 
 def ok(payload: dict | None = None, status: int = 200):
@@ -120,7 +126,7 @@ def roles_required(*roles: str):
         @jwt_required()
         def wrapper(*args, **kwargs):
             # Checked here too: the user lookup below runs before handle_errors.
-            if db.client is None:
+            if not db.available():
                 return fail("Database unavailable", 503)
             user = current_user()
             if user is None or signed_in_before_password_change(user):

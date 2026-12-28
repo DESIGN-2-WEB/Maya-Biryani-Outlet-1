@@ -13,8 +13,8 @@ const OFFLINE_PAGE = `<!doctype html><html lang="en"><head><meta charset="utf-8"
 font-family:system-ui,sans-serif;text-align:center;padding:24px}h1{color:#FFE84D;font-size:22px}
 button{margin-top:16px;padding:10px 22px;border:0;border-radius:8px;background:#FADF12;color:#1E1250;
 font-weight:700;font-size:15px;cursor:pointer}</style></head><body><div>
-<h1>Cannot reach the restaurant server</h1>
-<p>Check that the server computer is on and connected to the network, then try again.</p>
+<h1>Cannot reach the billing site</h1>
+<p>Check the internet connection, then try again.</p>
 <button onclick="location.reload()">Try again</button></div></body></html>`;
 
 self.addEventListener('install', () => self.skipWaiting());

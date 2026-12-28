@@ -6,6 +6,8 @@ factory; ``healthy()`` reports whether the cluster is reachable.
 """
 
 import logging
+import threading
+import time
 
 from pymongo import ASCENDING, DESCENDING, MongoClient
 from pymongo.errors import PyMongoError
@@ -44,50 +46,73 @@ BILL_RETENTION_DAYS = 548
 BILL_RETENTION_INDEX = "bill_retention"
 
 
+# When the connection fails at start-up, a request tries again, at most this often.
+RECONNECT_SECONDS = 5
+_reconnect_lock = threading.Lock()
+_retry_at: float | None = None
+
+
 class DatabaseUnavailable(RuntimeError):
     """Raised when a request needs the database but the cluster is unreachable."""
 
 
 def connect() -> bool:
     """Open the connection and bind the collection handles. Returns success."""
-    global client, db
+    global client, db, _retry_at
 
     if not config.MONGO_URI:
         raise RuntimeError("MONGO_URI is not set. Add it to the .env file.")
 
     try:
-        client = MongoClient(
+        opened = MongoClient(
             config.MONGO_URI,
             serverSelectionTimeoutMS=config.MONGO_TIMEOUT_MS,
             connectTimeoutMS=config.MONGO_TIMEOUT_MS,
             socketTimeoutMS=config.MONGO_TIMEOUT_MS,
         )
-        client.admin.command("ping")
+        opened.admin.command("ping")
     except PyMongoError as exc:
         logger.error("MongoDB connection failed: %s", exc)
         client = None
+        _retry_at = time.monotonic() + RECONNECT_SECONDS
         return False
 
     if config.MONGO_DB_NAME:
-        db = client[config.MONGO_DB_NAME]
+        db = opened[config.MONGO_DB_NAME]
     else:
-        db = client.get_default_database(default=None)
+        db = opened.get_default_database(default=None)
         if db is None:
             raise RuntimeError("No database named: add it to MONGO_URI (…mongodb.net/<name>) or set MONGO_DB_NAME.")
     for attr, name in _COLLECTIONS.items():
         globals()[attr] = db[name]
+    # Last, so no other request sees a connection without its collections.
+    client = opened
+    _retry_at = None
 
-    logger.info("Connected to MongoDB database %r", config.MONGO_DB_NAME)
+    logger.info("Connected to MongoDB database %r", db.name)
     return True
 
 
+def available() -> bool:
+    """Whether there is a connection. If the one at start-up failed, try again:
+    otherwise that copy of the API would answer 503 until it is replaced."""
+    if client is not None:
+        return True
+    if _retry_at is None:
+        return False
+    with _reconnect_lock:
+        if client is None and time.monotonic() >= _retry_at:
+            connect()
+    return client is not None
+
+
 def require_db() -> None:
-    if client is None:
+    if not available():
         raise DatabaseUnavailable("Database connection is not available")
 
 
 def healthy() -> bool:
-    if client is None:
+    if not available():
         return False
     try:
         client.admin.command("ping")

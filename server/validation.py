@@ -160,7 +160,8 @@ def validate_bill(data: dict) -> tuple[dict | None, str]:
         return None, "Table number is too long"
 
     subtotal = round(sum(i["price"] * i["qty"] for i in items), 2)
-    discount_amount = round(subtotal * discount / 100, 2)
+    # Whole rupees, halves up: exactly what the till shows and prints.
+    discount_amount = math.floor(subtotal * discount / 100 + 0.5)
     total = round(subtotal - discount_amount, 2)
 
     return {

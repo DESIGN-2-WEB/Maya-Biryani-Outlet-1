@@ -8,7 +8,7 @@ from flask import Blueprint, request
 from flask_jwt_extended import create_access_token
 
 from server import db, killswitch
-from server.api import fail, forget_user, handle_errors, ok, public_user, roles_required
+from server.api import fail, forget_user, handle_errors, json_body, ok, public_user, roles_required
 from server.security import (
     LoginThrottle,
     login_throttle,
@@ -116,7 +116,7 @@ def login():
     if switch["on"]:
         return fail(switch["message"], 423)
 
-    data = request.get_json(silent=True) or {}
+    data = json_body()
     account = str(data.get("account") or data.get("email") or "").strip()
     password = data.get("password", "")
 
@@ -139,7 +139,7 @@ def login():
 def sysadmin_login():
     """The sys admin's sign-in (/sysadmin): the password alone. There is one
     sys admin account, so no account name is asked for."""
-    password = (request.get_json(silent=True) or {}).get("password", "")
+    password = json_body().get("password", "")
     if not password:
         return fail("Password is required", 400)
 
@@ -185,7 +185,7 @@ def change_password(user):
 
     Changing it signs out every other device; this one gets a fresh token.
     """
-    data = request.get_json(silent=True) or {}
+    data = json_body()
     # Counted per address and account, so someone misusing a stolen sign-in
     # elsewhere cannot stop the owner from changing the password.
     address, account = _client_address(), str(user["_id"])

@@ -6,12 +6,14 @@ import { loadSettings } from './config/settings.js'
 import { initTheme } from './styles/theme.js'
 import { disableContextMenu } from './utils/contextMenu.js'
 import { registerServiceWorker } from './utils/install.js'
+import { reloadWhenUpdated } from './utils/staleVersion.js'
 import './styles/typography.js'
 import './styles/index.css'
 
 initTheme()
 registerServiceWorker()
 disableContextMenu()
+reloadWhenUpdated()
 
 const root = ReactDOM.createRoot(document.getElementById('root'))
 

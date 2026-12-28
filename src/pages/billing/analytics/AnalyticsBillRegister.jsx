@@ -23,8 +23,7 @@ export default function AnalyticsBillRegister({ bills = [], onRefresh, notify })
   const [search, setSearch] = useState('');
   const [sort, setSort] = useState({ field: 'token', order: 'desc' });
   const [page, setPage] = useState(1);
-  const [busyId, setBusyId] = useState(null);
-  const [confirming, setConfirming] = useState(null);
+  const [deleting, setDeleting] = useState(false);
   const [bulkOpen, setBulkOpen] = useState(false);
   const [bulkSelected, setBulkSelected] = useState(() => new Set());
   const [printOpen, setPrintOpen] = useState(false);
@@ -72,7 +71,7 @@ export default function AnalyticsBillRegister({ bills = [], onRefresh, notify })
     const targets = rows.filter((bill) => bulkSelected.has(bill.id));
     if (targets.length === 0) return;
 
-    setBusyId('__bulk__');
+    setDeleting(true);
     try {
       const results = await Promise.allSettled(targets.map((bill) => deleteBillPermanently(bill.id)));
       const failed = targets.filter((_, i) => results[i].status === 'rejected');
@@ -91,7 +90,7 @@ export default function AnalyticsBillRegister({ bills = [], onRefresh, notify })
       // this the dialog just sat there with no explanation.
       notify?.(errorMessage(err, 'Could not delete the bills'), 'error');
     } finally {
-      setBusyId(null);
+      setDeleting(false);
     }
   };
 
@@ -104,21 +103,6 @@ export default function AnalyticsBillRegister({ bills = [], onRefresh, notify })
     field,
     order: prev.field === field && prev.order === 'desc' ? 'asc' : 'desc',
   }));
-
-  const run = async (bill, action) => {
-    setBusyId(bill.id);
-    try {
-      await action(bill.id);
-      await onRefresh();
-      notify?.(`Bill #${bill.token} deleted permanently`, 'success');
-    } catch (err) {
-      const message = errorMessage(err, 'The change could not be saved');
-      notify?.(message, 'error');
-    } finally {
-      setBusyId(null);
-      setConfirming(null);
-    }
-  };
 
   return (
     <div className="report-section">
@@ -198,35 +182,6 @@ export default function AnalyticsBillRegister({ bills = [], onRefresh, notify })
         <div className="register-total">Total: {rupees(registerTotal)}</div>
       )}
 
-      {confirming && (
-        <div className="modal-overlay" onClick={(e) => e.target === e.currentTarget && setConfirming(null)}>
-          <div className="modal-content confirm-modal">
-            <h3>Permanently delete bill #{confirming.token}?</h3>
-            <p>
-              {rupees(confirming.total)} · {dateTime(confirming.createdAt)}
-            </p>
-            <p className="confirm-detail">
-              Bill numbers restart daily, so check the date above — this deletes
-              exactly the row you selected.
-            </p>
-            <p className="confirm-warning">
-              This removes the bill from the books for good and cannot be undone.
-            </p>
-            <div className="modal-actions">
-              <button type="button" className="btn-cancel" onClick={() => setConfirming(null)}>Cancel</button>
-              <button
-                type="button"
-                className="btn-delete"
-                disabled={busyId === confirming.id}
-                onClick={() => run(confirming, deleteBillPermanently)}
-              >
-                {busyId === confirming.id ? 'Deleting…' : 'Delete permanently'}
-              </button>
-            </div>
-          </div>
-        </div>
-      )}
-
       {printOpen && (
         <PrintBillDialog
           bills={rows}
@@ -257,7 +212,7 @@ export default function AnalyticsBillRegister({ bills = [], onRefresh, notify })
             setBulkSelected(next);
           }}
           isDayChecked={isDayChecked}
-          busy={busyId !== null}
+          busy={deleting}
           onClose={() => { setBulkOpen(false); setBulkSelected(new Set()); }}
           onDelete={deleteBulk}
         />

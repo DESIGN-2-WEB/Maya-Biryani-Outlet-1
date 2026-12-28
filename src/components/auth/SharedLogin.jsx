@@ -196,7 +196,6 @@ export default function SharedLogin({ portal, targetRole, helperText }) {
           <div className="lg-plate">
             <div className="lg-identity lg-reveal" style={{ '--d': 0 }}>
               <img className="lg-logo" src="/icons/wordmark.png?v=4" alt={RESTAURANT.name} width="960" height="447" />
-              {RESTAURANT.tagline && <div className="lg-tagline">{RESTAURANT.tagline}</div>}
             </div>
             <dl className="lg-details lg-reveal" style={{ '--d': 1 }}>
               {RESTAURANT.owner && (

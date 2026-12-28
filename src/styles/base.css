@@ -40,7 +40,6 @@ html[data-theme='light'] body {
   --fs-md: 0.9063rem; /* 14.5 — body, table cells */
   --fs-lg: 1.0625rem; /* 17 — card titles, totals on small */
   --fs-xl: clamp(1.125rem, 0.9rem + 0.6vw, 1.375rem);   /* 18–22 */
-  --fs-2xl: clamp(1.5rem, 1.1rem + 1.4vw, 2.25rem);     /* 24–36 */
   --fs-brand: clamp(1.25rem, 0.9rem + 1.8vw, 2rem);     /* 20–32 header */
 }
 

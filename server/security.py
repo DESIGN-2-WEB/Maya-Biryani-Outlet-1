@@ -228,7 +228,21 @@ class SysadminThrottle(LoginThrottle):
         return limits[0][0]
 
 
+class PasswordChangeThrottle(LoginThrottle):
+    """Wrong current passwords when a signed-in user changes theirs: the usual
+    limits, plus one per account over all addresses, so moving between
+    addresses does not give endless guesses. It is higher, so one stolen
+    sign-in at one address cannot use it up and block the owner."""
+
+    MAX_PER_ACCOUNT_ANYWHERE = 25
+
+    def _limits(self, address: str, account: str) -> list[tuple[str, int]]:
+        return [*super()._limits(address, account), (f"all:{account}", self.MAX_PER_ACCOUNT_ANYWHERE)]
+
+    def _limit_for(self, key: str) -> int:
+        return self.MAX_PER_ACCOUNT_ANYWHERE if key.startswith("all:") else super()._limit_for(key)
+
+
 login_throttle = LoginThrottle()
 sysadmin_throttle = SysadminThrottle()
-# Wrong current passwords when a signed-in user changes theirs.
-password_change_throttle = LoginThrottle()
+password_change_throttle = PasswordChangeThrottle()

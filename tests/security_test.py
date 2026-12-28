@@ -17,7 +17,7 @@ from server import api, db
 from server.api import signed_in_before_password_change
 from server.restore import restore
 from server.routes import auth
-from server.security import LoginThrottle, SysadminThrottle, hash_password, password_problem
+from server.security import LoginThrottle, PasswordChangeThrottle, SysadminThrottle, hash_password, password_problem
 
 
 class LoginThrottleTest(unittest.TestCase):
@@ -123,6 +123,12 @@ class SysadminThrottleTest(unittest.TestCase):
 
 
 class ChangePasswordLimitTest(unittest.TestCase):
+    def test_changing_address_does_not_give_endless_guesses(self):
+        throttle = PasswordChangeThrottle()
+        waits = [throttle.attempt(f"10.0.0.{n}", "user-1") for n in range(100)]
+        self.assertEqual(waits.count(0), PasswordChangeThrottle.MAX_PER_ACCOUNT_ANYWHERE)
+        self.assertEqual(throttle.attempt("10.0.0.1", "user-2"), 0)
+
     def test_wrong_current_passwords_are_limited(self):
         app = Flask(__name__)
         app.config["JWT_SECRET_KEY"] = "test-secret-key-long-enough-for-hs256-signing"
@@ -142,7 +148,7 @@ class ChangePasswordLimitTest(unittest.TestCase):
         with mock.patch.multiple(db, client=object(), users=users), \
                 mock.patch.object(api, "current_user", return_value=user), \
                 mock.patch.object(api.killswitch, "state", return_value={"on": False}), \
-                mock.patch.object(auth, "password_change_throttle", LoginThrottle()):
+                mock.patch.object(auth, "password_change_throttle", PasswordChangeThrottle()):
             self.assertEqual(change("right-one-1"), 200)
             for _ in range(LoginThrottle.MAX_PER_ACCOUNT):
                 self.assertEqual(change("wrong"), 400)

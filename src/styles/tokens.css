@@ -1,0 +1,191 @@
+/* ===== THEME VARIABLES =====
+ *
+ * Maaya Biryani's colours come from its logo: bright yellow and deep
+ * indigo. The dark theme is night indigo with yellow for what can be pressed;
+ * the light theme is plain white with indigo for what can be pressed and
+ * yellow for the selected tab. (--gold* names are kept; they hold the yellow.)
+ *
+ * Components never read the theme, only var(--...).
+ */
+:root {
+  /* Surfaces: night indigo */
+  --bg: #130D2B;
+  --bg-2: #0C081D;
+  --panel: #1C1440;
+  --card-bg: #251B52;
+  /* The banner strip. */
+  --header-grad-a: #301D77;
+  --header-grad-b: #3C2A98;
+  --header-grad-c: #301D77;
+  --input-bg: #2C2160;
+  --input-border: #7F74B3;
+  --panel-2: #2C2160;
+  --panel-3: #181036;
+  --panel-4: #392C78;
+  --panel-5: #2C2160;
+  --panel-6: #1C1440;
+  --hover: rgba(255, 255, 255, 0.08);
+  --scroll-track: rgba(0, 0, 0, 0.35);
+
+  /* Text on indigo */
+  --text: #ECE9F8;
+  --muted: #B3ABD6;
+  --text-strong: #FFFFFF;
+  --text-soft: #D5CFEC;
+  --text-heading: #FFFFFF;
+
+  /* Brand: yellow is the interactive colour */
+  --accent: #FADF12;
+  --accent-contrast: #1E1250;
+  --primary: #D9BC00;
+  --accent-soft: rgba(250, 223, 18, 0.16);
+  --accent-soft-text: #FFE84D;
+  --brand-s: #FADF12;
+  --brand-amp: #FFFFFF;
+  --brand-h: #FADF12;
+  /* Accent as an rgb triplet so tints can be built with rgba(var(--accent-rgb), …). */
+  --accent-rgb: 250, 223, 18;
+  --gold: #FFE84D;
+  --gold-dark: #E8C900;
+  /* Yellow used as text. */
+  --gold-ink: #FFE84D;
+  /* Text on a yellow surface: dark ink in both themes. */
+  --gold-contrast: #1E1250;
+  --red: #D84335;
+  --green: #35A06F;
+  --hover-glow: rgba(250, 223, 18, 0.28);
+
+  /* Status */
+  --danger: #E05252;
+  --danger-strong: #FF8A80;
+  --danger-soft: rgba(224, 82, 82, 0.16);
+  --danger-soft-text: #FFB3AB;
+  /* Text on a red (danger) surface — white in both themes. */
+  --danger-contrast: #FFFFFF;
+  --warn: #ffb74d;
+  --warn-strong: #FFA726;
+  --warn-soft: rgba(255, 183, 77, 0.15);
+  --warn-soft-text: #FFD699;
+  --ok: #4CAF50;
+  --info: #60A5FA;
+  --info-soft: rgba(96, 165, 250, 0.14);
+  --info-soft-text: #A8C8F0;
+  --ready: #4ade80;
+  --ready-strong: #22c55e;
+  --amber: #f59e0b;
+  --amber-strong: #d97706;
+
+  /* Lines & shadows */
+  --line: rgba(255, 255, 255, 0.14);
+  --line-strong: #4F428F;
+  --shadow: rgba(0, 0, 0, 0.55);
+
+  /* Ink for text that sits on the paper-white bill/receipt. */
+  --ink: #150D33;
+  /* Dialogs follow the theme: indigo card on dark, white card on light. */
+  --modal-bg: #1C1440;
+  --modal-ink: #EFECFA;
+  --modal-muted: #B3ABD6;
+  --modal-line: #4F428F;
+  --modal-soft: #2C2160;
+  /* Paper-like surfaces: near-white in both themes. */
+  --paper: #F8F7FC;
+  --paper-2: #E9E6F4;
+
+  /* Text that sits on the indigo banner (both themes). */
+  --header-ink: rgba(255, 252, 225, 0.94);
+  /* Focus rings and soft highlights. */
+  --focus: rgba(250, 223, 18, 0.45);
+
+  /* Print (thermal receipt) — always paper */
+  --print-bg: #fff;
+  --print-text: #000;
+}
+
+html[data-theme='light'] {
+  /* Surfaces: white */
+  --bg: #F5F4FA;
+  --bg-2: #E8E6F3;
+  --panel: #EEECF7;
+  --card-bg: #FFFFFF;
+  /* Same indigo banner in both themes. */
+  --header-grad-a: #301D77;
+  --header-grad-b: #3C2A98;
+  --header-grad-c: #301D77;
+  --input-bg: #FFFFFF;
+  --input-border: #847BA8;
+  --panel-2: #F2F0FA;
+  --panel-3: #F9F8FD;
+  --panel-4: #DDD8F0;
+  --panel-5: #F2F0FA;
+  --panel-6: #FFFFFF;
+  --hover: rgba(30, 18, 80, 0.07);
+  --scroll-track: rgba(30, 18, 80, 0.10);
+
+  /* Text: near-black */
+  --text: #1D1638;
+  --muted: #5D5480;
+  --text-strong: #150D33;
+  --text-soft: #3B3260;
+  --text-heading: #150D33;
+
+  /* Brand: indigo with white text */
+  --accent: #3C2A98;
+  --accent-contrast: #FFFFFF;
+  --primary: #301D77;
+  --accent-soft: rgba(60, 42, 152, 0.09);
+  --accent-soft-text: #301D77;
+  --brand-s: #FADF12;
+  --brand-amp: #150D33;
+  --brand-h: #3C2A98;
+  --accent-rgb: 60, 42, 152;
+  --gold: #FADF12;
+  --gold-dark: #E0C400;
+  /* Yellow cannot be read on white, so this text is the logo's indigo. */
+  --gold-ink: #3C2A98;
+  /* Yellow surfaces still need dark ink on the light palette. */
+  --gold-contrast: #1E1250;
+  --red: #C62828;
+  --green: #1E7A34;
+  --hover-glow: rgba(224, 196, 0, 0.30);
+
+  /* Status */
+  --danger: #B3261E;
+  --danger-strong: #C62828;
+  --danger-soft: #FCE8E6;
+  --danger-contrast: #FFFFFF;
+  --danger-soft-text: #8C1D18;
+  --warn: #A15C00;
+  --warn-strong: #8A5A00;
+  --warn-soft: #FFF3DC;
+  --warn-soft-text: #6D4700;
+  --ok: #1E7A34;
+  --info: #2563EB;
+  --info-soft: #E8F0FB;
+  --info-soft-text: #274B79;
+  --ready: #15803D;
+  --ready-strong: #166534;
+  --amber: #B45309;
+  --amber-strong: #92400E;
+
+  /* Lines & shadows */
+  --line: rgba(30, 18, 80, 0.16);
+  --line-strong: #C3BDDD;
+  --shadow: rgba(30, 18, 80, 0.22);
+
+  /* Ink for text that sits on the paper-white bill/receipt. */
+  --ink: #150D33;
+  /* Dialogs follow the theme: white card, dark ink. */
+  --modal-bg: #FFFFFF;
+  --modal-ink: #1D1638;
+  --modal-muted: #5D5480;
+  --modal-line: #D9D4EC;
+  --modal-soft: #F2F0FA;
+  /* Paper-like surfaces stay light in both themes. */
+  --paper: #FFFFFF;
+  --paper-2: #F2F0FA;
+
+  /* Text on the indigo banner, as in the dark theme. */
+  --header-ink: rgba(255, 252, 225, 0.94);
+  --focus: rgba(224, 196, 0, 0.45);
+}

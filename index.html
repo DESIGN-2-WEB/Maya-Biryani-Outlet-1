@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+    <title>Billing POS</title>
+    <!-- Generic on purpose: the restaurant's name, address and phones come
+         from the database (GET /api/settings) once the app starts, and the
+         app sets the tab title from them. -->
+    <meta name="description" content="Restaurant billing and sales analytics." />
+    <meta name="application-name" content="Billing POS" />
+    <!-- Staff portal: kept out of search results (see public/robots.txt). -->
+    <meta name="robots" content="noindex, nofollow" />
+        <meta name="theme-color" content="#F5F4FA" />
+
+    <!-- Theme and manifest, before anything is drawn (see public/boot.js).
+         No inline scripts here: the Content-Security-Policy refuses them. -->
+    <script src="/boot.js"></script>
+
+    <!-- Link previews (WhatsApp, Facebook, X …). The full-address tags og:url
+         and og:image are added at build time - see linkPreview() in vite.config.js. -->
+    <meta property="og:type" content="website" />
+    <meta property="og:title" content="Billing POS" />
+    <meta property="og:description" content="Restaurant billing and sales analytics." />
+    <meta property="og:locale" content="en_IN" />
+    <meta name="twitter:card" content="summary" />
+
+    <!-- The restaurant logo (see scripts/make_app_icons.py). -->
+    <link rel="icon" href="/favicon.ico?v=4" sizes="48x48" />
+    <link rel="icon" type="image/png" href="/icons/logo-64.png?v=4" sizes="64x64" />
+    <link rel="apple-touch-icon" href="/icons/logo-maskable-512.png?v=4" />
+  </head>
+  <body>
+    <div id="root"></div>
+    <noscript>
+      <p style="font-family: sans-serif; padding: 2rem; text-align: center">
+        The billing portal needs JavaScript enabled.
+      </p>
+    </noscript>
+    <script type="module" src="/src/main.jsx"></script>
+  </body>
+</html>

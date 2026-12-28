@@ -1,0 +1,53 @@
+/* ===== DISPLAY TYPE =====
+   The restaurant's name and the page / dialog titles are Inter at its
+   heaviest, set tight. The tagline is plain sentence case. */
+header.header .billing-portal-heading h1 {
+  font-family: var(--font-display) !important;
+  font-weight: 850 !important;
+  letter-spacing: -0.03em !important;
+  text-shadow: none !important;
+}
+header.header .billing-portal-heading h3 {
+  font-family: var(--font-ui) !important;
+  text-transform: none !important;
+  letter-spacing: 0 !important;
+  font-weight: 600 !important;
+  font-size: clamp(10px, 1.3vw, 12px) !important;
+  color: var(--gold-ink) !important;
+}
+.modal-header h2,
+.mgmt-panel-head h2,
+.report-section h3,
+.chart-title,
+.payment-breakdown h3 {
+  font-family: var(--font-display);
+  font-weight: 800;
+  letter-spacing: -0.02em;
+}
+
+
+/* --- scrollbars ------------------------------------------------------------
+   Thin, in the theme's colours, everywhere in the app (instead of the
+   browser's grey bars). Places that hide their bar (dialogs, the
+   Management section bar on phones) keep doing so. */
+*{
+scrollbar-width:thin;
+scrollbar-color:var(--gold-dark) transparent
+}
+*::-webkit-scrollbar{
+width:8px;
+height:8px
+}
+*::-webkit-scrollbar-track{
+background:transparent
+}
+*::-webkit-scrollbar-thumb{
+background:var(--gold-dark);
+border-radius:10px
+}
+
+/* The bill is white in both themes, so its tagline cannot use the theme's
+   muted text: on the dark theme that is pale grey on white. */
+.bill .bill-subtitle {
+  color: #5D5480;
+}

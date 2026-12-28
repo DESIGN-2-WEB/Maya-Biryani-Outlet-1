@@ -1,0 +1,282 @@
+/* ===== BILL PRINT FORMAT (matches the printed reference receipt) =====
+ *
+ * Utility classes the markup can lean on. The legacy sheet hid screen-only
+ * widgets by bare tag name in @media print, so a missing selector silently
+ * leaked the qty steppers and remove buttons onto the printed slip.
+ */
+.no-print {
+}
+@media print {
+  .no-print {
+    display: none !important;
+  }
+}
+
+/* Details the cashier picks (table, payment, order type) do not exist on the
+   on-screen card — the controls already show them — but they must appear on
+   the printed slip, laid out exactly like the reference. */
+.bill-print-meta {
+  display: none;
+}
+@media print {
+  /* Reference format: only "Bill No" sits in the header (the main bill only —
+     the customer token slip keeps its Date), the table number prints as its
+     own line under the items. */
+  .bill .bill-header-row .bill-number:first-child {
+    display: none !important;
+  }
+  .bill-print-meta {
+    display: block;
+    padding: 0 0 4px;
+  }
+  .bill-print-meta .print-meta-line {
+    display: flex;
+    justify-content: flex-start;
+    gap: 6px;
+    margin: 10px 0 0;
+    font-size: 10px;
+    font-weight: 700;
+    line-height: 1.4;
+    color: #000 !important;
+    background: none !important;
+  }
+}
+
+/* Reference format: the customer's copy prints on a second page as a plain
+   token slip — same header, one line per item ("1 x Chicken Biryani"), a
+   token number instead of a bill number, and no totals. The .customer-receipt
+   styles already exist for it. */
+.customer-receipt {
+  display: none;
+}
+@media print {
+  .customer-receipt {
+    display: block !important;
+    page-break-before: always !important;
+  }
+  .customer-receipt .bill-number {
+    margin-top: 0 !important;
+  }
+}
+
+/* Print leaks found by rendering the slip at the 70 mm page width:
+   - the screen rule `header.header { display: flex !important }` outranks
+     the print hide on `.header`, so the dark page header printed above
+     the bill;
+   - `.page-shell` keeps its dark theme background, and with
+     print-color-adjust: exact it printed as a black fill below the slips
+     and in the bill's rounded corners;
+   - the narrow-screen `.bill-items { min-height: 170px }` also matches the
+     70 mm page, leaving a blank gap under short orders;
+   - the container's 4px padding pushed the 70 mm bill off the right edge. */
+@media print {
+  header.header {
+    display: none !important;
+  }
+  .page-shell,
+  main.container {
+    background: #fff !important;
+    min-height: 0 !important;
+    padding: 0 !important;
+  }
+  /* Stack the slips as plain blocks: in a flex row the token slip stretched
+     to the bill's height, which the page-fit measurement then printed as
+     blank paper. */
+  main.container {
+    display: block !important;
+  }
+  .bill,
+  .customer-receipt {
+    border-radius: 0 !important;
+  }
+  .bill .bill-items {
+    min-height: 0 !important;
+    max-height: none !important;
+  }
+}
+
+/* ===== REPRINT FROM THE BILL REGISTER =====
+ * ReprintBill mounts a copy of the slip beside the app root only while
+ * printing. It never shows on screen, and while it prints the rest of the
+ * page (the analytics dashboard) is hidden from the printer. */
+@media screen {
+  body > .reprint-root {
+    display: none !important;
+  }
+}
+@media print {
+  body.reprinting > #root {
+    display: none !important;
+  }
+}
+
+/* ===== RECEIPT LOOK (approved reference, 30 Sep 2026) =====
+ * Monospace till-roll style: bold bill number top right, centred name and
+ * tagline, date and time on one line, dashed rules between sections, bold
+ * item rows, compact table/payment/order lines, a large bold total, and a
+ * "Thank you! / Visit again" footer. Both slips share it. */
+@media print {
+  .bill,
+  .customer-receipt {
+    font-family: 'Courier New', Courier, ui-monospace, monospace !important;
+    font-size: 11px !important;
+    line-height: 1.2 !important;
+    display: block !important;
+  }
+  .bill *,
+  .customer-receipt * {
+    font-family: inherit !important;
+  }
+
+  /* Header */
+  .bill .bill-header,
+  .customer-receipt .bill-header {
+    text-align: center !important;
+    border: none !important;
+    padding: 0 !important;
+    margin: 0 !important;
+  }
+  .bill .bill-header-row,
+  .customer-receipt .bill-header-row {
+    display: flex !important;
+    justify-content: space-between !important;
+    margin: 0 0 3px !important;
+  }
+  .bill .bill-header-row,
+  .customer-receipt .bill-header-row {
+    justify-content: flex-end !important;
+  }
+  .bill .bill-header-row .bill-number,
+  .customer-receipt .bill-header-row .bill-number {
+    font-size: 12px !important;
+    font-weight: 700 !important;
+  }
+  .bill .bill-header b,
+  .customer-receipt .bill-header b {
+    display: inline-block !important;
+    font-size: 12.5px !important;
+    font-weight: 700 !important;
+    letter-spacing: 0 !important;
+    margin: 0 0 2px !important;
+  }
+  .bill .bill-subtitle,
+  .customer-receipt .bill-subtitle {
+    font-size: 10.5px !important;
+    line-height: 1.2 !important;
+  }
+  .bill .bill-fineprint,
+  .customer-receipt .bill-fineprint {
+    font-size: 10px !important;
+  }
+  .bill .datetime,
+  .customer-receipt .datetime {
+    display: flex !important;
+    justify-content: flex-start !important;
+    gap: 16px !important;
+    font-size: 11px !important;
+    margin: 3px 0 0 !important;
+    padding: 0 0 4px !important;
+    border: none !important;
+    border-bottom: 1px dashed #000 !important;
+  }
+
+  /* Items */
+  .bill .bill-items {
+    margin: 4px 0 0 !important;
+  }
+  .bill #billTable {
+    width: 100% !important;
+  }
+  .bill #billTable th {
+    border: none !important;
+    font-size: 11px !important;
+    font-weight: 700 !important;
+    padding: 2px 0 4px !important;
+  }
+  .bill #billTable td {
+    font-size: 11px !important;
+    font-weight: 700 !important;
+    padding: 3px 0 !important;
+    vertical-align: top !important;
+  }
+  .bill #billTable .qty-print {
+    font-size: 11px !important;
+    font-weight: 700 !important;
+  }
+  .bill #billTable th:nth-child(2),
+  .bill #billTable td:nth-child(2) {
+    width: 12% !important;
+    text-align: center !important;
+  }
+  .bill #billTable th:nth-child(3),
+  .bill #billTable td:nth-child(3) {
+    width: 22% !important;
+    text-align: right !important;
+    white-space: nowrap !important;
+  }
+
+  /* Table / payment / order type */
+  .bill .bill-print-meta {
+    padding: 4px 0 4px !important;
+    border-bottom: 1px dashed #000 !important;
+  }
+  .bill .bill-print-meta .print-meta-line {
+    margin: 0 !important;
+    gap: 1ch !important;
+    font-size: 10.5px !important;
+    line-height: 1.3 !important;
+  }
+
+  /* Totals */
+  .bill .total-section {
+    border: none !important;
+    border-radius: 0 !important;
+    margin: 0 !important;
+    padding: 4px 0 !important;
+    border-bottom: 1px dashed #000 !important;
+  }
+  .bill .total-line {
+    display: flex !important;
+    justify-content: space-between !important;
+    font-size: 11px !important;
+    margin: 0 0 2px !important;
+    color: #000 !important;
+  }
+  .bill .total {
+    display: flex !important;
+    justify-content: space-between !important;
+    font-size: 14px !important;
+    font-weight: 700 !important;
+    margin: 3px 0 0 !important;
+  }
+
+  /* Footer: dashed rule above, centred thanks + visit again */
+  .bill .footer,
+  .customer-receipt .footer {
+    display: block !important;
+    text-align: center !important;
+    margin: 0 !important;
+    padding: 5px 0 0 !important;
+    border: none !important;
+  }
+  .customer-receipt .footer {
+    border-top: 1px dashed #000 !important;
+  }
+  .footer-thanks,
+  .footer-visit {
+    font-size: 11px !important;
+    margin: 0 0 2px !important;
+  }
+
+  /* Token slip: one plain line per item, no rules between them */
+  .customer-receipt .customer-items {
+    padding: 4px 0 !important;
+    margin: 0 !important;
+  }
+  .customer-receipt .customer-items .item {
+    border: none !important;
+    padding: 1px 0 !important;
+    font-size: 11px !important;
+    font-weight: 400 !important;
+  }
+}

@@ -1,0 +1,297 @@
+/* ===== RESPONSIVE FIXES =====
+ *
+ * One late block so the fixes win over the legacy rules above without
+ * !important wars. The layout is fluid from 360px to 1920px+; the FAB gets a
+ * reserved strip so it never covers the bill total.
+ */
+
+/* The floating "+" button: on desktop it parks over the menu side
+   (bottom-left) so it never covers the bill's total; on stacked layouts it
+   stays bottom-right and the bill reserves clearance for it. */
+@media screen and (width > 900px) {
+  .add-custom-btn {
+    right: auto;
+    left: 20px;
+  }
+}
+/* The floating "+" button overlaps the bill panel only on stacked
+   (<= 900px) layouts, where it sits bottom-right over the receipt.
+   On desktop it parks over the menu side, so the bill needs no
+   clearance - reserving it left a dead band under the thank-you block. */
+.bill {
+  --fab-clearance: 0px;
+  padding-bottom: 24px !important;
+}
+@media screen and (width <= 900px) {
+  body:has(.add-custom-btn) .bill {
+    --fab-clearance: 76px;
+  }
+  .bill {
+    padding-bottom: calc(16px + var(--fab-clearance)) !important;
+  }
+}
+
+/* Fluid type for the pieces the legacy sheet fixed in px. */
+.bill-header b {
+  font-size: var(--fs-md);
+  letter-spacing: 0.01em;
+}
+.bill-subtitle {
+  font-size: var(--fs-xs);
+}
+.bill-fineprint,
+.datetime {
+  font-size: var(--fs-xs);
+}
+.item-name {
+  font-size: var(--fs-md);
+  font-weight: 600;
+}
+.item-price {
+  font-size: var(--fs-md);
+  font-weight: 700;
+}
+.tabs button {
+  font-size: var(--fs-sm);
+  font-weight: 600;
+}
+.total {
+  font-size: var(--fs-xl);
+  font-weight: 800;
+  letter-spacing: -0.01em;
+}
+.page-footer b {
+  font-size: var(--fs-xs);
+  font-weight: 600;
+  opacity: 0.75;
+}
+
+/* Bill panel: readable column width on huge screens instead of a 35% ribbon. */
+@media screen and (width >= 1600px) {
+  .left {
+    width: 68%;
+  }
+  .bill {
+    width: 32%;
+  }
+}
+
+/* Split layout: stack below 900px, with sensible scroll behaviour. */
+@media screen and (width <= 900px) {
+  .container {
+    flex-direction: column;
+    overflow: visible;
+  }
+  .left,
+  .bill {
+    width: 100%;
+    max-height: none;
+  }
+  .left {
+    min-height: 55vh;
+  }
+  .bill {
+    min-height: 40vh;
+    overflow: visible;
+  }
+}
+
+/* Tablets and phones: the menu grid adapts, tap targets stay >= 44px. */
+@media screen and (width <= 768px) {
+  .menu {
+    grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+    gap: 10px;
+  }
+  .tabs {
+    gap: 8px;
+  }
+  .tabs button {
+    min-height: 44px;
+  }
+  .qty-btn {
+    min-width: 40px;
+    min-height: 40px;
+  }
+  .actions button {
+    min-height: 46px;
+  }
+}
+
+/* Phones. */
+@media screen and (width <= 480px) {
+  .menu {
+    grid-template-columns: repeat(auto-fill, minmax(128px, 1fr));
+    gap: 8px;
+  }
+  .bill-controls {
+    gap: 8px;
+  }
+  .add-custom-btn {
+    width: 54px;
+    height: 54px;
+    font-size: 26px;
+    bottom: 12px;
+    right: 12px;
+  }
+  .notice-stack {
+    left: 8px;
+    right: 8px;
+    max-width: none;
+  }
+}
+
+/* Very small phones (360px). */
+@media screen and (width <= 380px) {
+  .menu {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+/* Analytics: stat cards flow on small screens. */
+@media screen and (width <= 768px) {
+  .stats-grid {
+    grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+  }
+}
+
+/* Print never inherits UI font sizing tweaks. */
+@media print {
+  .bill,
+  .customer-receipt {
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+  }
+}
+
+/* ===== HEADER ON SMALL SCREENS =====
+ *
+ * The legacy sheet carries contradictory <=600px rules for the header: one
+ * hides .header-info entirely and another lets .header-top-row wrap, which
+ * pushed the gear/⋮ buttons onto their own rows. One late block overrides all
+ * of it: the brand sits on its own centred line and the three icon buttons
+ * form a lane beneath the title — settings hugs the left edge, tables and
+ * analytics hug the right. The location/owner line is hidden: counter-screen
+ * information that only eats header space here.
+ */
+@media screen and (width <= 600px) {
+  header.header {
+    padding: 8px 10px 10px !important;
+  }
+  header.header .header-top-row {
+    display: grid !important;
+    grid-template-columns: auto auto !important;
+    grid-template-areas:
+      "title title"
+      "icons actions" !important;
+    justify-content: space-between !important;
+    align-items: center !important;
+    column-gap: 8px !important;
+    row-gap: 8px !important;
+    padding: 0 !important;
+    margin: 0 auto 6px !important;
+  }
+  .header-icons {
+    grid-area: icons !important;
+    justify-self: start !important;
+    flex: 0 0 auto !important;
+    width: auto !important;
+    max-width: none !important;
+    margin: 0 !important;
+    align-self: auto !important;
+  }
+  .header-icons .icon-btn {
+    width: 40px;
+    height: 40px;
+  }
+  .billing-portal-heading {
+    grid-area: title !important;
+    justify-self: center !important;
+    text-align: center !important;
+    flex: 0 0 auto !important;
+    min-width: 0 !important;
+    margin: 0 !important;
+    padding: 0 !important;
+  }
+  .billing-portal-heading h1 {
+    font-size: clamp(0.95rem, 4.2vw, 1.15rem) !important;
+    line-height: 1.25 !important;
+    padding: 0 !important;
+    gap: 4px !important;
+  }
+  .billing-portal-heading h3 {
+    font-size: 0.66rem !important;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .header-portal-subtitle {
+    font-size: 0.62rem !important;
+  }
+  .header-actions {
+    grid-area: actions !important;
+    justify-self: end !important;
+    flex: 0 0 auto !important;
+  }
+  .header-actions .icon-btn {
+    width: 40px;
+    height: 40px;
+  }
+
+  /* Location & owner are for the wall-mounted counter screens; on a phone
+     they just eat header space, so they vanish with the small screen. */
+  header.header .header-info {
+    display: none !important;
+  }
+}
+
+/* ===== MOBILE BILL PANEL: grow with the order =====
+ *
+ * The legacy sheet forced the receipt card to 60vh-65vh on phones while
+ * capping .bill-items at 35-42vh with its own scrollbar, and padded the
+ * action row with an extra 32px margin. A short order therefore left a
+ * large blank band under the buttons, and a long order was squeezed into
+ * a tiny inner scroll window instead of listing every item.
+ *
+ * On stacked layouts the card should simply be as tall as its contents
+ * and let the page scroll. The floating "+" button keeps its clearance
+ * (see the --fab-clearance rules above), so it never covers the buttons.
+ */
+@media screen and (width <= 900px) {
+  .bill {
+    min-height: 0 !important;
+    height: auto !important;
+    max-height: none !important;
+    overflow: visible !important;
+  }
+  .bill-items {
+    flex: 0 0 auto !important;
+    min-height: 0 !important;
+    max-height: none !important;
+    overflow: visible !important;
+  }
+  .actions {
+    margin-bottom: 0 !important;
+  }
+}
+
+/* Desktop / till layout (menu and bill side by side): the card was capped
+   at calc(100vh - 110px) while starting ~140px below the top, so its
+   bottom — the Print/Clear buttons — landed past the viewport, and a long
+   order was squeezed into an inner scroll window. Let the card grow with
+   the order and scroll the page instead, matching the stacked/mobile
+   behaviour above. The container must grow too: it is a flex item pinned
+   to the leftover viewport height, and its overflow:hidden used to clip
+   anything that grew past it. */
+@media screen and (width > 900px) {
+  main.container {
+    min-height: auto;
+    overflow: visible;
+  }
+  .billing-layout .bill {
+    max-height: none !important;
+    overflow: visible !important;
+  }
+  .billing-layout .bill-items {
+    max-height: none !important;
+    overflow: visible !important;
+  }
+}

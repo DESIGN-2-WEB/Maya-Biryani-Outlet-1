@@ -1,0 +1,61 @@
+/* ===== DELETE-CONFIRM BUTTONS ON PAGES WITHOUT Modals.css =====
+ *
+ * The bill register's delete dialogs (and the shared .modal-note family)
+ * use .btn-cancel / .btn-delete, but those classes are properly styled in
+ * components/modals/Modals.css, which only the settings modals
+ * import. Unstyled here, the legacy sheet made Cancel a pale paper-grey
+ * slab with near-invisible text and left Delete with no rule at all — a
+ * washed-out pair that clashed with the dark olive dialog. Style them from
+ * the theme tokens so every delete dialog reads the same in both themes.
+ * (Modals.css keeps winning where it is loaded — this block loads first.)
+ */
+.btn-cancel {
+  background: var(--modal-line);
+  color: var(--modal-ink);
+}
+.btn-cancel:hover:not(:disabled) {
+  background: var(--panel-4);
+}
+.btn-delete {
+  background: var(--danger-strong);
+  color: #fff;
+}
+.btn-delete:hover:not(:disabled) {
+  filter: brightness(1.08);
+}
+/* "Print bill" in the register's print dialog: the accent action. */
+.btn-print-bill {
+  background: var(--accent);
+  color: var(--accent-contrast);
+  font-weight: 700;
+}
+.btn-print-bill:hover:not(:disabled) {
+  filter: brightness(1.08);
+}
+.btn-print-bill:disabled,
+.btn-delete:disabled,
+.btn-cancel:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+/* The empty-state note and the warning banner inside those dialogs sit on
+   the dark olive card, so they follow the dialog palette too. */
+.modal-note {
+  color: var(--modal-ink);
+  background: var(--modal-soft);
+  border-left: 3px solid var(--accent);
+}
+.modal-note-warn {
+  background: var(--warn-soft);
+  border-left-color: var(--warn);
+  color: var(--warn-soft-text);
+}
+
+/* The header's two icon boxes must line up: the row centers its children,
+   but a stale nudge here pushed the settings gear 10px below the right-hand
+   action buttons. Every icon column now hangs from the same centerline. */
+header.header .header-icons,
+header.header .header-actions {
+  margin-top: 0 !important;
+}

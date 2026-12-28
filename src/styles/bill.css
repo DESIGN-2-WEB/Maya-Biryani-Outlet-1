@@ -1,0 +1,230 @@
+/* Bill panel: header, items, quantity buttons and the + button. */
+.bill .cut-line {
+  display: none;
+}
+
+.bill {
+  color: var(--ink);
+  border: 2px solid var(--gold-dark);
+  background: linear-gradient(#fff 0%,var(--paper) 100%);
+  border-radius: 12px;
+  flex-direction: column;
+  width: 35%;
+  min-width: 0;
+  height: auto;
+  min-height: 0;
+  padding: 10px;
+  display: flex;
+  overflow-y: auto;
+  box-shadow: 0 8px 32px #00000080;
+}
+
+@media (width <= 768px) {
+  .bill {
+    padding: 8px;
+  }
+}
+
+@media (width <= 600px) {
+  .bill {
+    border-radius: 10px;
+    width: 100%;
+    height: auto;
+    max-height: 35vh;
+    padding: 8px;
+  }
+}
+
+.bill-header {
+  text-align: center;
+  border-bottom: 1px dashed var(--line-strong);
+  flex-shrink: 0;
+  margin-bottom: 8px;
+  padding-bottom: 6px;
+  position: relative;
+}
+
+.bill-header b {
+  color: var(--ink);
+}
+
+.bill-subtitle {
+  color: var(--muted);
+  margin-top: 2px;
+}
+
+.bill-number {
+  text-align: right;
+  color: var(--ink);
+  justify-content: flex-end;
+  align-items: center;
+  gap: 4px;
+  margin-bottom: 4px;
+  font-size: 11px;
+  font-weight: 700;
+  display: flex;
+}
+
+.bill-no-display {
+  display: inline;
+}
+
+.datetime {
+  /* On the white bill in both themes, so not the theme's muted text. */
+  color: #5D5480;
+  justify-content: space-between;
+  margin-top: 4px;
+  font-weight: 500;
+  display: flex;
+}
+
+.bill-items {
+  flex: 1;
+  height: auto;
+  min-height: 80px;
+  margin-bottom: 6px;
+  overflow: visible;
+}
+
+.bill-items::-webkit-scrollbar {
+  width: 6px;
+}
+
+.bill-items::-webkit-scrollbar-track {
+  background: var(--paper);
+  border-radius: 10px;
+}
+
+.bill-items::-webkit-scrollbar-thumb {
+  background: var(--gold-dark);
+  border-radius: 10px;
+}
+
+table {
+  border-collapse: collapse;
+  width: 100%;
+  margin-bottom: 0;
+  font-size: 15px;
+}
+
+th {
+  color: var(--text-strong);
+  z-index: 1;
+  background: linear-gradient(135deg,var(--panel-2) 0%,var(--panel-2) 100%);
+  padding: 10px 8px;
+  font-size: 13px;
+  font-weight: 600;
+  position: sticky;
+  top: 0;
+}
+
+td {
+  text-align: center;
+  border-bottom: 1px solid var(--line-strong);
+  padding: 10px 8px;
+}
+
+#billTable,
+#billTable th,
+#billTable td {
+  padding: 8px 10px;
+  font-size: 15px!important;
+}
+
+#billTable td:first-child,
+#billTable td:nth-child(2),
+#billTable td:nth-child(3) {
+  font-size: 15px!important;
+  font-weight: 600!important;
+}
+
+#billTable td:first-child {
+  text-align: left;
+}
+
+#billTable td:nth-child(2),
+#billTable td:nth-child(3) {
+  text-align: center;
+}
+
+.customer-receipt .item {
+  font-size: 15px!important;
+  font-weight: 600!important;
+}
+
+@media print {
+  #billTable,
+  #billTable th,
+  #billTable td {
+    font-size: 9.5pt!important;
+  }
+
+  #billTable td:first-child {
+    font-size: 10pt!important;
+  }
+
+  .qty-display {
+    font-size: 9.5pt!important;
+  }
+
+  .customer-receipt .item {
+    font-size: 9.5pt!important;
+  }
+}
+
+td.remove-cell {
+  width: 32px;
+  padding: 2px;
+}
+
+.remove-btn {
+  background: var(--red);
+  color: var(--danger-contrast);
+  cursor: pointer;
+  border: none;
+  border-radius: 4px;
+  min-height: 32px;
+  padding: 5px 10px;
+  font-size: 12px;
+  font-weight: 600;
+  transition: all .2s;
+}
+
+.remove-btn:hover {
+  background: var(--danger);
+  transform: scale(1.05);
+}
+
+tr:hover {
+  background: var(--hover-glow);
+}
+
+.add-custom-btn {
+  background: linear-gradient(135deg, var(--gold-dark) 0%, var(--gold) 100%);
+  color: var(--gold-contrast);
+  cursor: pointer;
+  z-index: 1000;
+  border: none;
+  border-radius: 50%;
+  justify-content: center;
+  align-items: center;
+  width: 70px;
+  height: 70px;
+  font-size: 36px;
+  font-weight: 700;
+  transition: all .3s;
+  display: flex;
+  position: fixed;
+  bottom: 20px;
+  right: 20px;
+  box-shadow: 0 4px 20px #FADF1299;
+}
+
+.add-custom-btn:hover {
+  transform: scale(1.1);
+  box-shadow: 0 6px 28px #FADF12cc;
+}
+
+.add-custom-btn:active {
+  transform: scale(.95);
+}

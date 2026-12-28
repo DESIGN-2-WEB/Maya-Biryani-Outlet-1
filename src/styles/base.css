@@ -1,0 +1,78 @@
+/* ===== BASE ===== */
+* {
+  box-sizing: border-box;
+}
+/* No pinch or double-tap zoom on phones; scrolling still works. */
+html, body {
+  touch-action: pan-x pan-y;
+}
+html, body {
+  margin: 0;
+  padding: 0;
+  min-height: 100%;
+  font-family: var(--font-ui);
+  background: linear-gradient(135deg, var(--bg) 0%, var(--panel) 100%);
+  color: var(--text);
+}
+body {
+  display: flex;
+  flex-direction: column;
+  min-height: 100vh;
+  color-scheme: dark;
+}
+html[data-theme='light'] body {
+  color-scheme: light;
+}
+
+/* ===== TYPOGRAPHY =====
+ *
+ * Inter Variable (bundled, see src/styles/typography.js) replaces the Segoe UI
+ * fallback stack. A small type scale keeps sizes consistent; the fluid
+ * clamp() sizes track the viewport so nothing needs a separate mobile
+ * stylesheet just for type.
+ */
+:root {
+  --font-ui: 'Inter Variable', 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+  /* The restaurant's name and titles (as on the login page). */
+  --font-display: 'Inter Variable', 'Segoe UI', Tahoma, Verdana, sans-serif;
+  --fs-xs: 0.75rem;   /* 12 — fine print, meta */
+  --fs-sm: 0.8125rem; /* 13 — buttons, labels */
+  --fs-md: 0.9063rem; /* 14.5 — body, table cells */
+  --fs-lg: 1.0625rem; /* 17 — card titles, totals on small */
+  --fs-xl: clamp(1.125rem, 0.9rem + 0.6vw, 1.375rem);   /* 18–22 */
+  --fs-2xl: clamp(1.5rem, 1.1rem + 1.4vw, 2.25rem);     /* 24–36 */
+  --fs-brand: clamp(1.25rem, 0.9rem + 1.8vw, 2rem);     /* 20–32 header */
+}
+
+html, body {
+  font-family: var(--font-ui);
+  font-size: var(--fs-md);
+  line-height: 1.45;
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+  font-feature-settings: 'cv11'; /* single-storey a — friendlier at small sizes */
+}
+
+/* Money, counts and timestamps never jitter as values change. */
+.bill-number,
+.total,
+.total-line,
+.item-price,
+.bill-items td,
+.bill-items th {
+  font-variant-numeric: tabular-nums;
+}
+
+/* Headings: a touch tighter, brand row uses the fluid size. */
+h1, h2, h3 {
+  letter-spacing: -0.01em;
+  text-wrap: balance;
+}
+.header h1 {
+  font-size: var(--fs-brand);
+  font-weight: 800;
+}
+.header h3 {
+  font-size: var(--fs-xs);
+  letter-spacing: 0.04em;
+}

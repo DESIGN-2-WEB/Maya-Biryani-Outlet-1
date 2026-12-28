@@ -1,0 +1,139 @@
+/* Dialog boxes and their form fields. */
+.modal-content {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+  background: var(--modal-bg);
+  color: var(--modal-ink);
+  border-radius: 16px;
+  width: 90%;
+  max-width: 400px;
+  max-height: 92vh;
+  padding: 24px;
+  animation: .3s modalSlideIn;
+  overflow-y: auto;
+  box-shadow: 0 10px 40px #00000080;
+}
+
+.modal-content::-webkit-scrollbar {
+  display: none;
+}
+
+.modal-header {
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 20px;
+  display: flex;
+}
+
+.modal-header h2 {
+  color: var(--modal-ink);
+  margin: 0;
+  font-size: 22px;
+}
+
+.modal-close {
+  cursor: pointer;
+  color: var(--muted);
+  background: 0 0;
+  border: none;
+  border-radius: 50%;
+  justify-content: center;
+  align-items: center;
+  width: 32px;
+  height: 32px;
+  font-size: 28px;
+  transition: all .2s;
+  display: flex;
+}
+
+.modal-close:hover {
+  color: var(--ink);
+  background: var(--paper);
+}
+
+.form-group {
+  margin-bottom: 16px;
+}
+
+.form-group label {
+  color: var(--text-soft);
+  margin-bottom: 6px;
+  font-size: 14px;
+  font-weight: 600;
+  display: block;
+}
+
+.form-group input {
+  border: 2px solid var(--line-strong);
+  border-radius: 8px;
+  width: 100%;
+  padding: 10px 12px;
+  font-size: 15px;
+  transition: all .2s;
+}
+
+.form-group input:focus {
+  border-color: var(--gold-dark);
+  outline: none;
+  box-shadow: 0 0 0 3px #FADF121a;
+}
+
+.form-group select {
+  color: var(--ink);
+  cursor: pointer;
+  background-color: var(--paper);
+  border: 2px solid var(--warn);
+  border-radius: 8px;
+  width: 100%;
+  padding: 10px 12px;
+  font-size: 15px;
+  transition: all .2s;
+}
+
+.form-group select:focus {
+  border-color: var(--gold-dark);
+  outline: none;
+  box-shadow: 0 0 0 3px #FADF121a;
+}
+
+.form-group select option {
+  color: var(--ink);
+  background-color: var(--paper);
+  padding: 8px;
+}
+
+.modal-actions {
+  gap: 10px;
+  margin-top: 20px;
+  display: flex;
+}
+
+.modal-actions button {
+  cursor: pointer;
+  border: none;
+  border-radius: 8px;
+  flex: 1;
+  padding: 12px;
+  font-size: 15px;
+  font-weight: 600;
+  transition: all .2s;
+}
+
+.btn-add {
+  background: linear-gradient(135deg, var(--gold-dark) 0%, var(--gold) 100%);
+  color: var(--gold-contrast);
+}
+
+.btn-add:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 4px 12px #FADF1266;
+}
+
+.btn-cancel:hover {
+  background: var(--paper-2);
+}
+
+.size-price {
+  font-size: 18px;
+  font-weight: 700;
+}

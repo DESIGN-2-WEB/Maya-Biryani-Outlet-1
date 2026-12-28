@@ -1,0 +1,23 @@
+/* The app's styles, one file per part of the screen.
+ *
+ * The order matters: a later file refines the ones before it, so keep new
+ * rules in the file of the part they style and do not reorder the list.
+ * Styles used by a single component sit next to that component instead.
+ */
+@import url('./components.css');
+@import url('./tokens.css');
+@import url('./base.css');
+@import url('./shell.css');
+@import url('./header.css');
+@import url('./menu.css');
+@import url('./bill.css');
+@import url('./dialogs.css');
+@import url('./totals.css');
+@import url('./print.css');
+@import url('./responsive.css');
+@import url('./analytics-base.css');
+@import url('./header-portal.css');
+@import url('./responsive-fixes.css');
+@import url('./receipt.css');
+@import url('./page-dialogs.css');
+@import url('./display.css');

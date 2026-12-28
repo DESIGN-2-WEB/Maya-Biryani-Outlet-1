@@ -1,0 +1,174 @@
+/* The portal header as it looks now; refines header.css. */
+header.header {
+  border-bottom: 2.5px solid var(--accent)!important;
+  box-sizing: border-box!important;
+  background: linear-gradient(135deg, var(--bg) 0%, var(--panel-3) 100%)!important;
+  flex-direction: column!important;
+  align-items: center!important;
+  width: 100%!important;
+  padding: 12px 16px!important;
+  display: flex!important;
+  box-shadow: 0 4px 20px #00000080!important;
+}
+
+header.header .header-top-row {
+  flex-flow: row!important;
+  justify-content: space-between!important;
+  align-items: center!important;
+  gap: 16px!important;
+  width: 100%!important;
+  max-width: 1200px!important;
+  margin: 0 auto 12px!important;
+  padding: 0!important;
+  display: flex!important;
+  position: static!important;
+  top: 0!important;
+}
+
+header.header .header-icons {
+  width: 42px!important;
+  min-width: unset!important;
+  flex: 0 0 42px!important;
+  justify-content: flex-start!important;
+  align-items: center!important;
+  display: flex!important;
+}
+
+header.header .billing-portal-heading {
+  text-align: center!important;
+  flex-direction: column!important;
+  flex: 2!important;
+  justify-content: center!important;
+  align-items: center!important;
+  display: flex!important;
+}
+
+header.header .billing-portal-heading h1 {
+  color: var(--accent)!important;
+  white-space: normal!important;
+  margin: 0!important;
+  padding: 0!important;
+  font-size: clamp(18px,2.5vw,24px)!important;
+}
+
+header.header .billing-portal-heading h3 {
+  margin: 4px 0 0!important;
+  padding: 0!important;
+  font-size: clamp(11px,1.6vw,13px)!important;
+  line-height: 1.2!important;
+}
+
+header.header .header-portal-subtitle {
+  color: var(--accent)!important;
+  text-transform: uppercase!important;
+  letter-spacing: 1px!important;
+  margin: 4px 0 0!important;
+  font-size: clamp(12px,1.8vw,14px)!important;
+  font-style: italic!important;
+  font-weight: 700!important;
+}
+
+header.header .header-info {
+  border-top: none!important;
+  flex-direction: row!important;
+  justify-content: space-between!important;
+  align-items: flex-start!important;
+  gap: 4px!important;
+  width: 100%!important;
+  max-width: 1200px!important;
+  margin: 6px auto 0!important;
+  padding: 0!important;
+  display: flex!important;
+}
+
+header.header .location,
+header.header .owner {
+  color: var(--muted)!important;
+  flex: 1!important;
+  min-width: 200px!important;
+  font-size: clamp(11px,1.5vw,13px)!important;
+  line-height: 1.4!important;
+  display: block!important;
+}
+
+header.header .location {
+  text-align: left!important;
+}
+
+header.header .owner {
+  text-align: right!important;
+}
+
+header.header .location strong,
+header.header .owner strong {
+  color: var(--accent)!important;
+  margin-right: 4px!important;
+  font-weight: 600!important;
+}
+
+header.header .owner-row {
+  width: 100%!important;
+  display: block!important;
+}
+
+@media (width <= 600px) {
+  header.header {
+    padding: 8px 10px!important;
+  }
+
+  header.header .header-top-row {
+    align-items: center!important;
+    gap: 8px!important;
+    margin-bottom: 4px!important;
+  }
+
+  header.header .billing-portal-heading {
+    flex: auto!important;
+    min-width: 0!important;
+    padding: 0 4px!important;
+  }
+
+  header.header .billing-portal-heading h1 {
+    white-space: nowrap!important;
+    font-size: clamp(14px,4vw,18px)!important;
+  }
+
+  header.header .billing-portal-heading h3,
+  header.header .header-portal-subtitle {
+    white-space: nowrap!important;
+    font-size: clamp(10px,2.5vw,12px)!important;
+  }
+
+  header.header .header-icons {
+    flex: 0 0 36px!important;
+    align-self: center!important;
+    align-items: center!important;
+    width: 36px!important;
+    max-width: 36px!important;
+  }
+
+  header.header .header-info {
+    text-align: center!important;
+    border-top: none!important;
+    flex-direction: column!important;
+    align-items: center!important;
+    gap: 0!important;
+    margin-top: 4px!important;
+    padding-top: 0!important;
+  }
+
+  header.header .location,
+  header.header .owner {
+    text-align: center!important;
+    align-items: center!important;
+    max-width: 100%!important;
+  }
+
+  header.header .owner {
+    margin-top: -4px!important;
+  }
+
+  header.header .owner-row {
+    justify-content: center!important;
+  }
+}

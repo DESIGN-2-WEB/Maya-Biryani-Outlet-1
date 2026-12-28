@@ -1,0 +1,134 @@
+/* Header: name, tagline, icon buttons and the address line. */
+.header {
+  text-align: center;
+  border-bottom: 3px solid var(--gold-dark);
+  background: linear-gradient(135deg, var(--header-grad-a) 0%, var(--header-grad-b) 100%);
+  flex-shrink: 0;
+  min-height: 90px;
+  padding: 16px 20px 12px;
+  position: relative;
+  box-shadow: 0 4px 20px #00000080;
+}
+
+.header h1 {
+  color: var(--gold);
+  text-shadow: 2px 2px 8px var(--hover-glow);
+  letter-spacing: clamp(.5px,.15vw,1px);
+  margin: 0;
+  padding: 0 140px;
+  font-size: clamp(18px,3.5vw,32px);
+  line-height: 1.2;
+}
+
+.header h3 {
+  color: var(--muted);
+  margin: 6px 0 0;
+  padding: 0 140px;
+  font-size: clamp(12px,1.9vw,15px);
+  font-weight: 400;
+  line-height: 1.3;
+}
+
+@media (width <= 900px) {
+  .header h1 {
+    padding: 0 110px;
+    font-size: clamp(16px,4vw,28px);
+  }
+
+  .header h3 {
+    padding: 0 110px;
+  }
+}
+
+@media (width <= 600px) {
+  .header {
+    min-height: 80px;
+    padding: 12px 10px 10px;
+  }
+
+  .header h1 {
+    padding: 0 85px;
+  }
+
+  .header h3 {
+    margin: 4px 0 0;
+    padding: 0 85px;
+  }
+}
+
+.header-info {
+  flex-wrap: wrap;
+  justify-content: center;
+  align-items: center;
+  gap: 12px;
+  max-width: 800px;
+  margin: 6px auto 0;
+  padding: 0 20px;
+  display: flex;
+}
+
+.location,
+.owner {
+  color: var(--muted);
+  font-size: clamp(11px,1.5vw,13px);
+}
+
+.location strong,
+.owner strong {
+  color: var(--gold);
+  font-weight: 600;
+}
+
+.header-top-row {
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  padding: 0 20px;
+  display: flex;
+}
+
+.header-icons {
+  flex-wrap: wrap;
+  flex: 1;
+  justify-content: flex-start;
+  align-items: center;
+  gap: 6px;
+  min-width: 180px;
+  display: flex;
+  position: static;
+}
+
+@media (width <= 900px) {
+  .header-icons {
+    gap: 5px;
+  }
+
+  .header-top-row {
+    gap: 6px;
+    padding: 0 12px;
+  }
+}
+
+@media (width <= 768px) {
+  .header-top-row {
+    gap: 6px;
+    padding: 0 10px;
+  }
+
+  .header-icons {
+    min-width: auto;
+  }
+}
+
+@media (width <= 600px) {
+  .header-top-row {
+    gap: 4px;
+    padding: 0 8px;
+  }
+
+  .header-icons {
+    gap: 4px;
+  }
+}

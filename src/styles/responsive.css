@@ -1,0 +1,327 @@
+/* Billing page on tablets, phones and very wide screens. */
+@media screen and (width <= 1024px) {
+  .header h1 {
+    font-size: 28px;
+  }
+
+  .left {
+    width: 60%;
+  }
+
+  .bill {
+    width: 40%;
+  }
+
+  .menu {
+    grid-template-columns: repeat(auto-fill,minmax(150px,1fr));
+  }
+}
+
+@media screen and (width <= 768px) {
+  .header h1 {
+    font-size: 24px;
+  }
+
+  .header h3 {
+    font-size: 14px;
+  }
+
+  .header-info {
+    flex-direction: column;
+    gap: 4px;
+  }
+
+  .location,
+  .owner {
+    font-size: 12px;
+  }
+
+  .container {
+    flex-direction: column;
+  }
+
+  .left {
+    flex: 1;
+    width: 100%;
+    min-height: 200px;
+  }
+
+  .bill {
+    flex: 1;
+    width: 100%;
+    min-height: 280px;
+  }
+
+  .tabs {
+    padding: 8px;
+  }
+
+  .tabs button {
+    padding: 10px 8px;
+    font-size: 13px;
+  }
+
+  .menu-item {
+    min-height: 90px;
+    padding: 16px 12px;
+  }
+
+  .item-name {
+    font-size: 13px;
+  }
+
+  .item-price {
+    font-size: 16px;
+  }
+}
+
+@media screen and (width <= 480px) {
+  .header {
+    padding: 12px 8px;
+  }
+
+  .header h1 {
+    font-size: 20px;
+  }
+
+  .header h3 {
+    font-size: 12px;
+  }
+
+  .header-info {
+    padding: 0 10px;
+    font-size: 10px;
+  }
+
+  .container {
+    gap: 8px;
+    padding: 8px;
+  }
+
+  .left {
+    height: 45vh;
+    min-height: 350px;
+  }
+
+  .bill {
+    max-height: 65vh;
+    padding: 12px;
+    overflow-y: auto;
+  }
+
+  .bill-items {
+    max-height: 35vh;
+  }
+
+  .tabs {
+    flex-wrap: wrap;
+    gap: 4px;
+    padding: 6px;
+  }
+
+  .tabs button {
+    min-width: 80px;
+    padding: 8px 6px;
+    font-size: 12px;
+  }
+
+  .menu {
+    padding: 8px;
+  }
+
+  .menu-item {
+    min-height: 80px;
+    padding: 12px 8px;
+  }
+
+  .item-name {
+    font-size: 12px;
+  }
+
+  .item-price {
+    font-size: 14px;
+  }
+
+  .bill-header b {
+    font-size: 16px;
+  }
+
+  .bill-subtitle {
+    font-size: 12px;
+  }
+
+  .datetime {
+    font-size: 10px;
+  }
+
+  table {
+    font-size: 11px;
+  }
+
+  th,
+  td {
+    padding: 6px 4px;
+  }
+
+  th:last-child,
+  .remove-cell {
+    width: 35px;
+    padding: 4px 2px;
+  }
+
+  .remove-btn {
+    padding: 3px 6px;
+    font-size: 10px;
+  }
+
+  .total {
+    font-size: 18px;
+  }
+
+  .actions button {
+    padding: 8px;
+    font-size: 13px;
+  }
+
+  .modal-content {
+    width: 95%;
+    padding: 20px;
+  }
+
+  .modal-header h2 {
+    font-size: 18px;
+  }
+}
+
+@media screen and (width >= 1440px) {
+  .container {
+    max-width: 1400px;
+    margin: 0 auto;
+  }
+
+  .header h1 {
+    font-size: 36px;
+  }
+
+  .menu {
+    grid-template-columns: repeat(auto-fill,minmax(200px,1fr));
+  }
+}
+
+@media screen and (width >= 1920px) {
+  .container {
+    max-width: 1600px;
+  }
+}
+
+.customer-receipt {
+  color: var(--ink);
+  background: #fff;
+}
+
+.customer-items {
+  margin-top: 12px;
+}
+
+.customer-items .item {
+  border-bottom: 1px dashed var(--line-strong);
+  padding: 6px 0;
+  font-size: 13px;
+  font-weight: 500;
+}
+
+@media (width <= 768px) {
+  body {
+    zoom: 1!important;
+  }
+
+  .container {
+    min-height: auto;
+    overflow: visible!important;
+  }
+
+  .left {
+    height: auto!important;
+    min-height: 40vh!important;
+    max-height: none!important;
+  }
+
+  .bill {
+    width: 100%!important;
+    height: auto!important;
+    max-height: none!important;
+    overflow-y: auto!important;
+  }
+
+  .bill-items {
+    min-height: 170px!important;
+    max-height: 42vh!important;
+    overflow: auto!important;
+  }
+
+  .actions {
+    flex-wrap: wrap;
+    gap: 8px;
+    display: flex;
+  }
+
+  .actions button {
+    flex: 48%;
+    min-width: 130px;
+  }
+
+  .form-group input,
+  .form-group select {
+    min-height: 44px;
+    font-size: 16px!important;
+  }
+
+  /* Full-width cards on phones. The overlay scrolls as a safety net, and the
+   card keeps a viewport cap so a tall dialog cannot be centred past the top
+   and bottom of the screen with its action buttons out of reach. */
+  .modal-overlay {
+    padding: 12px;
+    overflow-y: auto;
+    align-items: flex-start!important;
+  }
+
+  .modal-content {
+    width: 100%!important;
+    max-width: 100%!important;
+    /* Still a fixed-height card on phones: the body scrolls and the action row
+   stays on screen. Uncapping it ran the buttons off the bottom of the phone. */
+    max-height: calc(100vh - 48px)!important;
+    max-height: calc(100dvh - 48px)!important;
+    margin: 8px auto 20px!important;
+    padding: 16px!important;
+  }
+}
+
+@media (width <= 480px) {
+  .header-top-row {
+    flex-direction: column!important;
+    align-items: stretch!important;
+  }
+
+  .header-icons {
+    width: 100%;
+    justify-content: center!important;
+  }
+
+  .header h1,
+  .header h3 {
+    padding: 0 6px!important;
+  }
+
+  .menu {
+    grid-template-columns: repeat(2,minmax(0,1fr))!important;
+  }
+
+  .actions button {
+    flex: 100%;
+  }
+
+  .modal-actions {
+    flex-direction: column;
+  }
+}

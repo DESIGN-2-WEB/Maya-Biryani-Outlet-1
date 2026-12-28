@@ -50,16 +50,17 @@ def set_password(email: str, password: str, *, role: str | None = None, username
     return "updated" if existing else "created"
 
 
-def _read_password(from_stdin: bool) -> str:
+def _read_password(from_stdin: bool, roles: set) -> str:
     if from_stdin:
         password = sys.stdin.readline().rstrip("\r\n")
     else:
         password = getpass.getpass("New password: ")
         if getpass.getpass("Repeat it: ") != password:
             raise SystemExit("Passwords do not match.")
-    problem = password_problem(password)
-    if problem:
-        raise SystemExit(problem + ".")
+    for role in roles:
+        problem = password_problem(password, role)
+        if problem:
+            raise SystemExit(problem + ".")
     return password
 
 
@@ -87,7 +88,10 @@ def main(argv=None) -> None:
 
     if args.username and len(args.emails) > 1:
         raise SystemExit("--username only works with a single email.")
-    password = _read_password(args.stdin)
+    roles = {args.role} if args.role else {
+        (db.users.find_one({"email": email.strip().lower()}, {"role": 1}) or {}).get("role") for email in args.emails
+    }
+    password = _read_password(args.stdin, roles)
     for email in args.emails:
         print(f"{email}: {set_password(email, password, role=args.role, username=args.username)}")
 

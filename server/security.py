@@ -9,6 +9,7 @@ import bcrypt
 from cryptography.fernet import Fernet, InvalidToken
 
 from server.config import config
+from server.roles import ADMIN, CASHIER
 from server.timeutil import utc_now
 
 logger = logging.getLogger(__name__)
@@ -17,20 +18,29 @@ logger = logging.getLogger(__name__)
 # bcrypt truncates at 72 bytes; reject longer input rather than silently
 # accepting a password whose tail is ignored.
 MAX_PASSWORD_BYTES = 72
-MIN_PASSWORD_LENGTH = 8
+MIN_PASSWORD_LENGTH = 6
 # Tried first by anyone guessing. Compared in lower case, digits at the end ignored.
 COMMON_PASSWORDS = {"password", "passw0rd", "p@ssword", "qwerty", "qwertyuiop", "welcome", "admin", "administrator",
                     "cashier", "biryani", "maayabiryani", "maaya", "iloveyou", "letmein", "abcdefgh"}
 
 
-def password_problem(password) -> str | None:
-    """Why ``password`` cannot be used as a new password, or None if it can."""
+def _easy_number(number: str, role: str | None) -> bool:
+    """Which numbers are refused, as the owner chose: for admins and
+    cashiers one digit repeated (111111), for the sys admin a run (123456)."""
+    if role in (ADMIN, CASHIER):
+        return len(set(number)) == 1
+    return any(run in number for run in ("123456", "654321", "234567", "765432", "345678", "876543", "456789", "987654"))
+
+
+def password_problem(password, role: str | None = None) -> str | None:
+    """Why ``password`` cannot be a new password for an account with ``role``,
+    or None if it can."""
     if not isinstance(password, str) or len(password) < MIN_PASSWORD_LENGTH:
         return f"Password must be at least {MIN_PASSWORD_LENGTH} characters"
     if len(password.encode("utf-8")) > MAX_PASSWORD_BYTES:
         return f"Password must be at most {MAX_PASSWORD_BYTES} bytes"
     if password.isdigit():
-        return "Password cannot be only numbers"
+        return "This number is too easy to guess" if _easy_number(password, role) else None
     if len(set(password)) < 4 or password.lower().rstrip("0123456789@!#") in COMMON_PASSWORDS:
         return "This password is too easy to guess"
     return None

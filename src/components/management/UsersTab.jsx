@@ -207,7 +207,7 @@ export default function UsersTab({ onBusy }) {
                     />
                     <span className="mgmt-inline-actions">
                       <button type="button" className="mgmt-btn" onClick={() => setResetFor(null)} disabled={busy}>Cancel</button>
-                      <button type="button" className="mgmt-btn mgmt-btn-primary" onClick={() => saveReset(user)} disabled={busy || resetPassword.length < 8}>
+                      <button type="button" className="mgmt-btn mgmt-btn-primary" onClick={() => saveReset(user)} disabled={busy || resetPassword.length < 6}>
                         {busy ? 'Saving…' : 'Set password'}
                       </button>
                     </span>
@@ -238,7 +238,7 @@ export default function UsersTab({ onBusy }) {
             </div>
             <div className="mgmt-field">
               <label htmlFor="new-password">Password</label>
-              <PasswordInput id="new-password" value={form.password} onChange={(e) => setForm((p) => ({ ...p, password: e.target.value }))} disabled={busy} placeholder="At least 8 characters" />
+              <PasswordInput id="new-password" value={form.password} onChange={(e) => setForm((p) => ({ ...p, password: e.target.value }))} disabled={busy} placeholder="At least 6 characters" />
             </div>
           </div>
           <div className="mgmt-actions">

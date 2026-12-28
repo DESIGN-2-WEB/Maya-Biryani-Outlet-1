@@ -70,10 +70,10 @@ def require_empty() -> None:
 def ask_passwords() -> dict[str, str]:
     """A password for every account, typed twice; asks again until it is valid."""
     passwords = {}
-    for username, _role in ACCOUNTS:
+    for username, role in ACCOUNTS:
         while username not in passwords:
             password = getpass.getpass(f"Password for {username}: ")
-            problem = password_problem(password)
+            problem = password_problem(password, role)
             if problem:
                 print(f"{problem}. Try again.")
             elif getpass.getpass(f"Repeat it for {username}: ") != password:

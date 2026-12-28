@@ -217,6 +217,20 @@ class PasswordRulesTest(unittest.TestCase):
     def test_an_ordinary_password_is_accepted(self):
         self.assertIsNone(password_problem("rice-lamp-42"))
 
+    def test_only_numbers_is_accepted_unless_easy(self):
+        for number in ("407193", "40714071", "111111", "11111111"):
+            self.assertIsNone(password_problem(number), number)
+        for number in ("123456", "12345678", "87654321", "12345600", "40719"):
+            with self.subTest(number):
+                self.assertIsNotNone(password_problem(number))
+
+    def test_staff_and_the_sys_admin_have_opposite_number_rules(self):
+        for role in ("admin", "cashier"):
+            self.assertIsNone(password_problem("123456", role), role)
+            self.assertIsNotNone(password_problem("111111", role), role)
+        self.assertIsNotNone(password_problem("123456", "sysadmin"))
+        self.assertIsNone(password_problem("111111", "sysadmin"))
+
 
 if __name__ == "__main__":
     unittest.main()

@@ -21,7 +21,7 @@ keys and documents are not part of this one.
   Management). Payment methods: Cash and UPI.
 - **Phones:** zoom is off. Right-click is off except in text boxes.
 - **Security audit:** no other website may call the live API; new passwords need
-  8 characters, not only numbers and not a common word; a sign-in lasts 7 days;
+  6 characters, not a common word or an easy number; a sign-in lasts 7 days;
   `python app.py` listens on this computer only; browsers are told to use https.
   No known flaws in the npm or Python packages.
 - **Removed:** code that only served the earlier project's old data (base64

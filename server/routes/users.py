@@ -99,7 +99,7 @@ def create_user(user):
         return fail("There is one sys admin account; it is set up with python -m server.passwords", 403)
     if not can_manage(user.get("role"), role):
         return fail(f"Only the sys admin can add {role} accounts", 403)
-    problem = password_problem(password)
+    problem = password_problem(password, role)
     if problem:
         return fail(problem, 400)
     if db.users.find_one({"email": email}):
@@ -159,7 +159,7 @@ def reset_password(user, user_id):
     if error:
         return error
     password = (request.get_json(silent=True) or {}).get("password", "")
-    problem = password_problem(password)
+    problem = password_problem(password, target.get("role"))
     if problem:
         return fail(problem, 400)
 

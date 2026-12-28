@@ -6,7 +6,7 @@ import { useNotify } from '../notifications/notification-context';
 import PasswordInput from './PasswordInput';
 
 const EMPTY = { current: '', next: '', repeat: '' };
-const MIN_LENGTH = 8;
+const MIN_LENGTH = 6;
 
 /** Management -> My account: change your own password. */
 export default function AccountTab({ user, onBusy }) {

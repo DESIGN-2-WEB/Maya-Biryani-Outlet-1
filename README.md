@@ -396,8 +396,8 @@ own, and a 6-month file is small.
 
 - **No secrets in the code.** Passwords are stored as bcrypt hashes in the
   database; keys live only in `.env` and the host's environment variables.
-- **New passwords** need at least 8 characters, and cannot be only numbers or
-  a common word.
+- **New passwords** need at least 6 characters, and cannot be a common word or an
+  easy number: 111111 for admins and cashiers, 123456 for the sys admin. Numbers only is allowed.
 - **A sign-in lasts 7 days** (`JWT_EXPIRY_DAYS`).
 - **No other website may call the API** unless `CORS_ORIGINS` names it.
 - **Every API route that needs a sign-in checks the role** (`@roles_required`); the server

@@ -200,7 +200,7 @@ def change_password(user):
         return fail("Your current password is not correct", 400)
     password_change_throttle.succeeded(address, account)
     new_password = data.get("newPassword", "")
-    problem = password_problem(new_password)
+    problem = password_problem(new_password, user.get("role"))
     if problem:
         return fail(problem, 400)
     if verify_password(new_password, stored.get("password")):

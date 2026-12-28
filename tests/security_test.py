@@ -134,9 +134,10 @@ class ChangePasswordLimitTest(unittest.TestCase):
         with app.app_context():
             headers = {"Authorization": f"Bearer {create_access_token(identity=str(user['_id']))}"}
 
-        def change(current):
+        def change(current, address="1.2.3.4"):
             body = {"currentPassword": current, "newPassword": "another-one-2"}
-            return app.test_client().post("/api/auth/password", json=body, headers=headers).status_code
+            return app.test_client().post("/api/auth/password", json=body, headers=headers,
+                                          environ_base={"REMOTE_ADDR": address}).status_code
 
         with mock.patch.multiple(db, client=object(), users=users), \
                 mock.patch.object(api, "current_user", return_value=user), \
@@ -146,6 +147,7 @@ class ChangePasswordLimitTest(unittest.TestCase):
             for _ in range(LoginThrottle.MAX_PER_ACCOUNT):
                 self.assertEqual(change("wrong"), 400)
             self.assertEqual(change("right-one-1"), 429)
+            self.assertEqual(change("right-one-1", "5.6.7.8"), 200, "the owner elsewhere is not blocked")
 
 
 class RestoredAccountTest(unittest.TestCase):

@@ -13,7 +13,7 @@ from server import db
 from server.api import fail, handle_errors, ok, roles_required
 from server.roles import ADMIN, CASHIER, ROLES
 from server.timeutil import utc_now
-from server.validation import CUSTOM_CATEGORY, MAX_NAME_CHARS, parse_price
+from server.validation import CUSTOM_CATEGORY, MAX_NAME_CHARS, on_menu, parse_price
 
 logger = logging.getLogger(__name__)
 
@@ -167,7 +167,8 @@ def create_item(user):
     if len(name) > MAX_NAME_CHARS:
         return fail(f"Item name cannot be longer than {MAX_NAME_CHARS} characters", 400)
 
-    if db.custom_items.find_one({"name": _exact_ci(name)}):
+    menu = db.custom_items.find({}, {"name": 1, "category": 1, "is_group": 1, "price": 1, "group_prices": 1})
+    if db.custom_items.find_one({"name": _exact_ci(name)}) or on_menu(name, menu):
         return fail("An item with this name already exists", 400)
 
     # A cashier may only add one-off items (the + button): never to another

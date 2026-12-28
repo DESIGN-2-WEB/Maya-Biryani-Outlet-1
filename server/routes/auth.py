@@ -186,9 +186,10 @@ def change_password(user):
     Changing it signs out every other device; this one gets a fresh token.
     """
     data = request.get_json(silent=True) or {}
-    # Counted per account, whichever address it comes from.
-    account = str(user["_id"])
-    wait = password_change_throttle.attempt(account, account)
+    # Counted per address and account, so someone misusing a stolen sign-in
+    # elsewhere cannot stop the owner from changing the password.
+    address, account = _client_address(), str(user["_id"])
+    wait = password_change_throttle.attempt(address, account)
     if wait:
         logger.warning("Password change blocked for %s (too many attempts)", user.get("username"))
         return _too_many("password", wait)
@@ -197,7 +198,7 @@ def change_password(user):
     if not stored or not verify_password(data.get("currentPassword", ""), stored.get("password")):
         logger.info("Wrong current password on a password change: %s", user.get("username"))
         return fail("Your current password is not correct", 400)
-    password_change_throttle.succeeded(account, account)
+    password_change_throttle.succeeded(address, account)
     new_password = data.get("newPassword", "")
     problem = password_problem(new_password)
     if problem:

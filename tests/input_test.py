@@ -86,6 +86,18 @@ class MenuPriceTest(unittest.TestCase):
         for name in ("Chicken Biryani", "chicken  BIRYANI", "family pack (DUO)"):
             self.assertTrue(self._check(name, 1, CUSTOM_CATEGORY)[0], name)
 
+    def test_hidden_or_look_alike_characters_do_not_help(self):
+        for name in ("Chicken\u200b Biryani", "Chicken\u00a0Biryani", "\uff23hicken Biryani", "Chicken Biryani\u00ad"):
+            self.assertTrue(self._check(name, 1, CUSTOM_CATEGORY)[0], ascii(name))
+
+    def test_a_one_off_item_cannot_replace_a_menu_price(self):
+        fakes = [{"name": n, "category": CUSTOM_CATEGORY, "is_group": False, "price": 1}
+                 for n in ("Family Pack (duo)", "Chicken  Biryani")]
+        for menu_items in (MENU + fakes, fakes + MENU):
+            for name in ("Family Pack (duo)", "Chicken Biryani"):
+                line = {"name": name, "price": 1, "qty": 1, "category": CUSTOM_CATEGORY}
+                self.assertTrue(check_prices([line], menu_items, CUSTOM_CATEGORY)[0], name)
+
     def test_the_menu_decides_the_category(self):
         self.assertEqual(self._check("Chicken Biryani", 250, "beverages")[2]["category"], "biryanis")
 
@@ -174,7 +186,7 @@ class ReportTextTest(unittest.TestCase):
 
 
 class CreateItemTest(unittest.TestCase):
-    def _create(self, role, **form):
+    def _create(self, role, menu_items=(), **form):
         app = Flask(__name__)
         app.config["JWT_SECRET_KEY"] = "test-secret-key-long-enough-for-hs256-signing"
         JWTManager(app)
@@ -183,6 +195,7 @@ class CreateItemTest(unittest.TestCase):
             token = create_access_token(identity=str(ObjectId()))
         items = mock.MagicMock()
         items.find_one.return_value = None
+        items.find.return_value = list(menu_items)
         items.insert_one.return_value.inserted_id = ObjectId()
         user = {"_id": ObjectId(), "role": role, "email": "t@example.com"}
         with mock.patch.multiple(db, client=object(), custom_items=items, categories=mock.MagicMock()), \
@@ -196,6 +209,11 @@ class CreateItemTest(unittest.TestCase):
     def test_a_cashier_adds_only_one_off_items(self):
         status, item = self._create("cashier", name="A", price="5", category="biryani", image_url="https://x.test/a.png")
         self.assertEqual((status, item["category"], item["imageUrl"]), (201, "custom", None))
+
+    def test_a_one_off_item_cannot_take_a_menu_name(self):
+        for name in ("Family Pack (duo)", "chicken  biryani"):
+            self.assertEqual(self._create("cashier", MENU, name=name, price="1")[0], 400, name)
+        self.assertEqual(self._create("cashier", MENU, name="Special Thali", price="99")[0], 201)
 
     def test_an_admin_chooses_category_and_picture(self):
         status, item = self._create("admin", name="A", price="5", category="biryani", image_url="https://x.test/a.png")

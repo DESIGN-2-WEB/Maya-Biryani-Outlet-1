@@ -1,6 +1,7 @@
 """Request payload validation for bills and orders."""
 
 import math
+import unicodedata
 
 from server import settings
 
@@ -63,13 +64,17 @@ def clean_items(raw) -> tuple[list | None, str]:
 
 
 def _menu_key(name) -> str:
-    """A name as the menu is searched: capitals and extra spaces do not count."""
-    return " ".join(str(name).split()).casefold()
+    """A name as the menu is searched: capitals, extra spaces, invisible
+    characters and look-alike forms of the same letter do not count."""
+    text = unicodedata.normalize("NFKC", str(name))
+    text = "".join(c for c in text if c.isspace() or unicodedata.category(c) not in ("Cc", "Cf"))
+    return " ".join(text.split()).casefold()
 
 
 def menu_prices(menu_items) -> dict[str, dict]:
     """What each line of a bill may cost: an ordinary item under its name, an
-    item with sizes under "name (size)", as the billing page writes them."""
+    item with sizes under "name (size)", as the billing page writes them. A
+    one-off item (any cashier can add one) never replaces a menu item's price."""
     prices = {}
     for item in menu_items:
         name = str(item.get("name", ""))
@@ -79,8 +84,16 @@ def menu_prices(menu_items) -> dict[str, dict]:
         else:
             sizes = {name: item.get("price")}
         for line, price in sizes.items():
+            known = prices.get(_menu_key(line))
+            if known and (category == CUSTOM_CATEGORY or known["category"] != CUSTOM_CATEGORY):
+                continue
             prices[_menu_key(line)] = {"price": parse_price(price or 0) or 0.0, "category": category}
     return prices
+
+
+def on_menu(name: str, menu_items) -> bool:
+    """Whether a bill line called ``name`` would already mean a menu item."""
+    return _menu_key(name) in menu_prices(menu_items)
 
 
 def check_prices(items: list, menu_items, custom_category: str) -> tuple[str, dict]:

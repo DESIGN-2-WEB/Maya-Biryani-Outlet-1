@@ -63,6 +63,14 @@ keys and documents are not part of this one.
 - Unused styles, a delete pop-up that could not open and the old round logo
   were removed.
 
+## 29 Dec 2026: Faster
+
+- **Till:** the menu shows at once from the copy the device saw last, then the
+  current one replaces it. The server still checks every price.
+- An admin's till loads the menu once instead of twice, and gets Analytics ready
+  in the background.
+- The login logo is 47 KB instead of 138 KB, and browsers keep the icons.
+
 ### Open items
 
 - Deploy to Vercel (README, Deploy to Vercel) and print one bill on the real

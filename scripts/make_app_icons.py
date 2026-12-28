@@ -5,7 +5,7 @@
 Reads brand/logo-original.png (the yellow and indigo banner), redraws it in
 its two flat colours with clean edges and writes public/icons/:
 
-    wordmark.png                 the lettering alone, transparent around it
+    wordmark.webp                the lettering alone, transparent around it
                                  (login page, on yellow)
     logo-192.png, logo-512.png   the lettering on a framed yellow tile
     logo-maskable-512.png        the same with the lettering inside the safe
@@ -101,7 +101,7 @@ def main() -> None:
     plain.paste(YELLOW, ORNAMENT)
     name = cutout(plain, NAME_BOX)
 
-    fit(cutout(banner, FULL_BOX), 960).save(OUT / "wordmark.png", optimize=True)
+    fit(cutout(banner, FULL_BOX), 720).save(OUT / "wordmark.webp", quality=90, method=6)
 
     icon = tile(name)
     for size in (512, 192):

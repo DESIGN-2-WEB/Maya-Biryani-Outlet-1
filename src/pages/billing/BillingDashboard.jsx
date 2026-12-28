@@ -12,7 +12,6 @@ import SizeSelectionModal from '../../components/modals/SizeSelectionModal';
 import ReceiptFooter from '../../components/receipt/ReceiptFooter';
 import { CUSTOM_CATEGORY } from '../../config/roles';
 import useCart from '../../hooks/useCart';
-import useMenu from '../../hooks/useMenu';
 import useNumberGuard from '../../hooks/useNumberGuard';
 import { rupees } from '../../utils/format';
 import { orderedSizes } from '../../utils/sizes';
@@ -22,12 +21,11 @@ import { ORDER_TYPES, PAYMENT_METHODS, RESTAURANT, tableOptions } from '../../co
 const firstOf = (list) => list[0] || '';
 
 export default function BillingDashboard({
+  menu,
   itemView = false,
   categoryView = false,
   onCloseArrange,
-  onMenuChanged,
 }) {
-  const menu = useMenu();
   const cart = useCart();
   const notify = useNotify();
   const guardNumber = useNumberGuard();
@@ -135,10 +133,7 @@ export default function BillingDashboard({
         onCloseItemView={onCloseArrange}
         categoryView={categoryView}
         onCloseCategoryView={onCloseArrange}
-        onOrderSaved={async () => {
-          await menu.reload();
-          onMenuChanged?.();
-        }}
+        onOrderSaved={menu.reload}
       />
 
       <div className="bill">

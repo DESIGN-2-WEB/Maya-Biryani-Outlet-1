@@ -105,7 +105,7 @@ export default function RestoreSection({ busy, setBusy }) {
       <p className="mgmt-hint">
         Load backup files back to put missing bills, menu items, categories, settings and accounts
         back. Nothing is deleted, passwords and bill numbers stay as they are, and a copy of today&apos;s
-        data is saved first. For more than 6 months, choose all the files together.
+        data is saved first. An account that comes back needs a new password before it can sign in. For more than 6 months, choose all the files together.
       </p>
 
       <div className="mgmt-field">

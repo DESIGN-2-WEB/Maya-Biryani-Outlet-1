@@ -147,24 +147,29 @@ class LoginThrottle:
             self._failures.pop(key, None)
         return stamps
 
-    def retry_after(self, address: str, account: str) -> int:
-        """Seconds until another attempt is allowed; 0 when it is allowed now."""
+    def attempt(self, address: str, account: str) -> int:
+        """Count an attempt, or refuse it: the seconds until another one is
+        allowed, 0 when this one may go ahead.
+
+        It is counted here, before the password is checked and in one step, so
+        many attempts sent at the same moment cannot all pass the limit.
+        ``succeeded`` takes it back when the password was right.
+        """
         now = time.monotonic()
         wait = 0.0
         with self._lock:
-            for key, limit in self._limits(address, account):
+            limits = self._limits(address, account)
+            for key, limit in limits:
                 stamps = self._recent(key, now)
                 if len(stamps) >= limit:
                     wait = max(wait, stamps[-limit] + self.WINDOW_SECONDS - now)
-        return int(wait) + 1 if wait > 0 else 0
-
-    def failed(self, address: str, account: str) -> None:
-        now = time.monotonic()
-        with self._lock:
-            for key, _ in self._limits(address, account):
-                self._failures[key] = [*self._recent(key, now), now]
+            if wait > 0:
+                return int(wait) + 1
+            for key, _ in limits:
+                self._failures[key] = [*self._failures.get(key, []), now]
             if len(self._failures) > self.MAX_KEYS:
                 self._shrink(now)
+        return 0
 
     def _limit_for(self, key: str) -> int:
         return self.MAX_PER_ADDRESS if key.startswith("addr:") else self.MAX_PER_ACCOUNT
@@ -181,9 +186,19 @@ class LoginThrottle:
                 del self._failures[key]
 
     def succeeded(self, address: str, account: str) -> None:
-        """A correct password clears that account's count from this address."""
+        """A correct password takes its attempt back, and clears that
+        account's count from this address."""
+        limits = self._limits(address, account)
         with self._lock:
-            self._failures.pop(self._limits(address, account)[1][0], None)
+            for key, _ in limits:
+                self._failures[key] = self._failures.get(key, [])[:-1]
+                if not self._failures[key]:
+                    del self._failures[key]
+            self._failures.pop(self._cleared_by_success(limits), None)
+
+    @staticmethod
+    def _cleared_by_success(limits: list[tuple[str, int]]) -> str:
+        return limits[1][0]
 
 
 class SysadminThrottle(LoginThrottle):
@@ -207,12 +222,13 @@ class SysadminThrottle(LoginThrottle):
     def _limit_for(self, key: str) -> int:
         return self.MAX_GLOBAL if key == "all" else self.MAX_PER_ADDRESS
 
-    def succeeded(self, address: str, account: str) -> None:
-        """The right password clears that address's count (the site-wide
-        count runs out on its own)."""
-        with self._lock:
-            self._failures.pop(f"addr:{address}", None)
+    @staticmethod
+    def _cleared_by_success(limits: list[tuple[str, int]]) -> str:
+        """The address's count; the site-wide one runs out on its own."""
+        return limits[0][0]
 
 
 login_throttle = LoginThrottle()
 sysadmin_throttle = SysadminThrottle()
+# Wrong current passwords when a signed-in user changes theirs.
+password_change_throttle = LoginThrottle()

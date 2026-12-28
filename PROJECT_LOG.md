@@ -36,6 +36,17 @@ keys and documents are not part of this one.
   delete dialogs, each have their own file.
 - Checked by comparing every element's computed style before and after.
 
+## 29 Dec 2026: Security audit
+
+- **Bills:** the server checks every price against the menu; a wrong or old one
+  is refused and the till shows the current price. Only one-off items keep the
+  typed price. Only admins can read past bills.
+- **Sign-in:** an attempt is counted before the password is checked, and
+  changing a password has the same limit of 5 wrong tries.
+- **Accounts:** a deleted account loses access within 2 seconds, and one that
+  comes back from a backup has no password until a new one is set.
+- **Python packages** are fixed to the versions that were tested.
+
 ### Open items
 
 - Create the database, set `MONGO_URI` and run the starter.

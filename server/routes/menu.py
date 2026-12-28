@@ -13,14 +13,11 @@ from server import db
 from server.api import fail, handle_errors, ok, roles_required
 from server.roles import ADMIN, CASHIER, ROLES
 from server.timeutil import utc_now
-from server.validation import MAX_NAME_CHARS, parse_price
+from server.validation import CUSTOM_CATEGORY, MAX_NAME_CHARS, parse_price
 
 logger = logging.getLogger(__name__)
 
 bp = Blueprint("menu", __name__, url_prefix="/api")
-
-# The category one-off items from the + button are filed under.
-CUSTOM_CATEGORY = "custom"
 
 
 def _exact_ci(value: str) -> dict:

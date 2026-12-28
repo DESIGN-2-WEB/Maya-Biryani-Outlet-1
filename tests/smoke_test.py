@@ -139,7 +139,7 @@ def run_smoke_test():
     expected_first = data.get("billNumber")
     check("next bill number returns a positive integer", status == 200 and isinstance(expected_first, int) and expected_first > 0)
 
-    sample_items = [{"name": "Smoke Test Dosa", "price": 180, "qty": 1, "category": "Dosa"}]
+    sample_items = [{"name": "Smoke Test Dosa", "price": 180, "qty": 1, "category": "Custom"}]
     status, data = call("POST", "/api/bill", token=cashier, body={
         "items": sample_items,
         "payment": payment,
@@ -152,7 +152,7 @@ def run_smoke_test():
     first_id = first_bill.get("id")
     check("first bill created", status == 201 and first_id and first_number == expected_first, f"{first_number} vs {expected_first}")
     check("bill total computed correctly", first_bill.get("total") == 180)
-    check("bill keeps the item's category (lower case)", (first_bill.get("items") or [{}])[0].get("category") == "dosa")
+    check("bill keeps the item's category (lower case)", (first_bill.get("items") or [{}])[0].get("category") == "custom")
 
     status, data = call("POST", "/api/bill", token=cashier, body={
         "items": sample_items,
@@ -182,9 +182,9 @@ def run_smoke_test():
     check("unknown payment method rejected", status == 400, str(status))
 
     print("\n== bill register ==")
-    status, data = call("GET", "/api/bills", token=cashier)
+    status, data = call("GET", "/api/bills", token=admin)
     bill_list = data.get("bills", [])
-    check("cashier can read bill register", status == 200 and len(bill_list) >= 2)
+    check("admin can read bill register", status == 200 and len(bill_list) >= 2)
 
     found = {b.get("id") for b in bill_list}
     check("both created bills appear in register", first_id in found and second_id in found)
@@ -221,8 +221,8 @@ def run_smoke_test():
     check("admin cannot view passwords", status == 403, str(status))
     status, _ = call("GET", "/api/backup", token=admin)
     check("admin cannot download the backup", status == 403, str(status))
-    status, _ = call("GET", "/api/bills?from=2026-12-01&to=2026-12-14", token=cashier)
-    check("cashier cannot ask for bills by date range", status == 403, str(status))
+    status, _ = call("GET", "/api/bills", token=cashier)
+    check("cashier cannot read the bill register", status == 403, str(status))
     status, _ = call("POST", "/api/auth/sysadmin-login", body={"password": "wrong-password"})
     check("sys admin sign-in refuses a wrong password", status == 401, str(status))
     status, _ = call("POST", "/api/auth/sysadmin-login", body={"password": ADMIN_PASSWORD})

@@ -109,10 +109,15 @@ export default function BillingDashboard({
       refreshBillNumber();
     } catch (err) {
       notify(errorMessage(err, 'Could not save the bill'), 'error');
+      // The menu changed since this screen loaded it: show the current prices.
+      if (err.response?.status === 409) {
+        cart.updatePrices(err.response.data?.prices || {});
+        menu.reload();
+      }
     } finally {
       setSaving(false);
     }
-  }, [canPrint, cart, discountPercent, notify, orderType, payment, refreshBillNumber, reset, saving, tableNo, total]);
+  }, [canPrint, cart, discountPercent, menu, notify, orderType, payment, refreshBillNumber, reset, saving, tableNo, total]);
 
   const stamp = printedAt || new Date();
 

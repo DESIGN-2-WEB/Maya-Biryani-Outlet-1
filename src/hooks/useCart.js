@@ -44,6 +44,14 @@ export default function useCart() {
     return rest;
   }), []);
 
+  /** Put the menu's current prices ({name: price}) on lines already in the cart. */
+  const updatePrices = useCallback((prices) => setItems((prev) => Object.fromEntries(
+    Object.entries(prev).map(([name, item]) => [
+      name,
+      name in prices ? { ...item, price: Number(prices[name]) || 0 } : item,
+    ]),
+  )), []);
+
   const clear = useCallback(() => setItems({}), []);
 
   const replace = useCallback((list = []) => {
@@ -77,6 +85,6 @@ export default function useCart() {
   return {
     items, entries, lines, subtotal,
     isEmpty: entries.length === 0,
-    addItem, increase, decrease, remove, clear, replace,
+    addItem, increase, decrease, remove, updatePrices, clear, replace,
   };
 }

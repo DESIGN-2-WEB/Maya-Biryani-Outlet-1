@@ -7,8 +7,10 @@ backup older than today's data cannot wipe out newer bills or changes:
     custom_items  put back as they were in the backup, missing ones added
     categories    put back as they were in the backup, missing ones added
     settings      put back as they were in the backup
-    users         added if missing; existing accounts and their passwords
-                  are left as they are. A sys admin account is never added:
+    users         added if missing, without their old password: a deleted
+                  account must not be able to sign in again until someone
+                  sets a new one. Existing accounts and their passwords are
+                  left as they are. A sys admin account is never added:
                   there must only ever be one (a second one would block the
                   sys admin sign-in)
     counters      left alone: today's bill numbering carries on
@@ -28,6 +30,7 @@ from pymongo.database import Database
 from pymongo.errors import BulkWriteError
 
 from server.roles import SYSADMIN
+from server.timeutil import utc_now
 
 logger = logging.getLogger(__name__)
 
@@ -91,13 +94,19 @@ def _write(collection, operations) -> tuple[int, int]:
     return written, skipped
 
 
+def _without_password(account: dict) -> dict:
+    """An account as it is put back: no password, and old sign-ins ended."""
+    kept = {k: v for k, v in account.items() if k not in ("password", "passwordSealed")}
+    return {**kept, "passwordChangedAt": utc_now()}
+
+
 def restore(database: Database, document: dict) -> dict:
     """Merge the backup into ``database``; returns per-collection counts."""
     summary = {}
     for name, mode in POLICY.items():
         docs = [d for d in document["collections"].get(name) or [] if isinstance(d, dict) and "_id" in d]
         if name == "users":
-            docs = [d for d in docs if d.get("role") != SYSADMIN]
+            docs = [_without_password(d) for d in docs if d.get("role") != SYSADMIN]
         if mode == ADD:
             operations = [InsertOne(d) for d in docs]
         else:

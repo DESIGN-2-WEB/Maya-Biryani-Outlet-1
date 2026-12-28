@@ -12,6 +12,7 @@ from server.api import fail, forget_user, handle_errors, ok, public_user, roles_
 from server.security import (
     LoginThrottle,
     login_throttle,
+    password_change_throttle,
     password_fields,
     password_problem,
     sysadmin_throttle,
@@ -74,6 +75,11 @@ def accounts():
     })
 
 
+def _too_many(what: str, wait: int):
+    minutes = max(1, round(wait / 60))
+    return fail(f"Too many {what} attempts. Try again in {minutes} minute{'s' if minutes > 1 else ''}.", 429)
+
+
 def _sign_in(throttle: LoginThrottle, address: str, throttle_key: str, find_user, password: str):
     """Check a password with the attempt limit applied, and hand out a token.
 
@@ -81,15 +87,13 @@ def _sign_in(throttle: LoginThrottle, address: str, throttle_key: str, find_user
     message is given for a wrong account and a wrong password, so replies
     cannot be used to find out which accounts exist.
     """
-    wait = throttle.retry_after(address, throttle_key)
+    wait = throttle.attempt(address, throttle_key)
     if wait:
-        minutes = max(1, round(wait / 60))
         logger.warning("Sign-in blocked for %r from %s (too many attempts)", throttle_key, address)
-        return fail(f"Too many sign-in attempts. Try again in {minutes} minute{'s' if minutes > 1 else ''}.", 429)
+        return _too_many("sign-in", wait)
 
     user = find_user(password)
     if not user:
-        throttle.failed(address, throttle_key)
         logger.info("Failed login attempt for %r", throttle_key)
         return fail("Invalid credentials", 401)
 
@@ -182,9 +186,18 @@ def change_password(user):
     Changing it signs out every other device; this one gets a fresh token.
     """
     data = request.get_json(silent=True) or {}
+    # Counted per account, whichever address it comes from.
+    account = str(user["_id"])
+    wait = password_change_throttle.attempt(account, account)
+    if wait:
+        logger.warning("Password change blocked for %s (too many attempts)", user.get("username"))
+        return _too_many("password", wait)
+
     stored = db.users.find_one({"_id": user["_id"]}, {"password": 1})
     if not stored or not verify_password(data.get("currentPassword", ""), stored.get("password")):
+        logger.info("Wrong current password on a password change: %s", user.get("username"))
         return fail("Your current password is not correct", 400)
+    password_change_throttle.succeeded(account, account)
     new_password = data.get("newPassword", "")
     problem = password_problem(new_password)
     if problem:

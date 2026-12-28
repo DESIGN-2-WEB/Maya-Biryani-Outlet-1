@@ -19,10 +19,10 @@ from werkzeug.datastructures import MultiDict
 from server import api, db
 from server.db import BILL_RETENTION_DAYS
 from server.reports import build_sales_workbook
-from server.routes import menu
+from server.routes import bills, menu
 from server.routes.bills import MAX_PAGE_SIZE, bills_query
 from server.security import hash_password, verify_account
-from server.validation import MAX_NAME_CHARS, MAX_PRICE, parse_price, validate_bill
+from server.validation import CUSTOM_CATEGORY, MAX_NAME_CHARS, MAX_PRICE, check_prices, parse_price, validate_bill
 
 SETTINGS = {"title": "Test", "paymentMethods": ["Cash"], "orderTypes": ["Dine-in"]}
 
@@ -59,6 +59,87 @@ class BillInputTest(unittest.TestCase):
         self.assertEqual(parse_price("99.5"), 99.5)
         self.assertEqual(parse_price(MAX_PRICE), MAX_PRICE)
         self.assertIsNone(parse_price("nan"))
+
+
+MENU = [
+    {"name": "Chicken Biryani", "category": "biryanis", "is_group": False, "price": 250},
+    {"name": "Family Pack", "category": "biryanis", "is_group": True, "price": None,
+     "group_prices": {"duo": 400.0, "family": 799.5}},
+]
+
+
+class MenuPriceTest(unittest.TestCase):
+    def _check(self, name, price, category="biryanis"):
+        line = {"name": name, "price": price, "qty": 1, "category": category}
+        return (*check_prices([line], MENU, CUSTOM_CATEGORY), line)
+
+    def test_menu_prices_are_accepted(self):
+        for name, price in (("Chicken Biryani", 250), ("Family Pack (duo)", 400), ("Family Pack (family)", 799.5)):
+            self.assertEqual(self._check(name, price)[0], "", name)
+
+    def test_another_price_is_refused_with_the_right_one(self):
+        problem, prices, _ = self._check("Chicken Biryani", 1)
+        self.assertTrue(problem)
+        self.assertEqual(prices, {"Chicken Biryani": 250})
+
+    def test_calling_it_a_one_off_or_changing_capitals_does_not_help(self):
+        for name in ("Chicken Biryani", "chicken  BIRYANI", "family pack (DUO)"):
+            self.assertTrue(self._check(name, 1, CUSTOM_CATEGORY)[0], name)
+
+    def test_the_menu_decides_the_category(self):
+        self.assertEqual(self._check("Chicken Biryani", 250, "beverages")[2]["category"], "biryanis")
+
+    def test_only_one_off_items_may_be_missing_from_the_menu(self):
+        self.assertEqual(self._check("Special Thali", 99, CUSTOM_CATEGORY)[0], "")
+        self.assertTrue(self._check("Special Thali", 99)[0])
+        self.assertTrue(self._check("Family Pack", 1)[0], "a size must be named")
+
+    def test_a_refused_bill_is_not_saved_and_takes_no_number(self):
+        app = Flask(__name__)
+        app.config["JWT_SECRET_KEY"] = "test-secret-key-long-enough-for-hs256-signing"
+        JWTManager(app)
+        app.register_blueprint(bills.bp)
+        with app.app_context():
+            headers = {"Authorization": f"Bearer {create_access_token(identity=str(ObjectId()))}"}
+        items, saved = mock.MagicMock(), mock.MagicMock()
+        items.find.return_value = MENU
+        saved.insert_one.return_value.inserted_id = ObjectId()
+        user = {"_id": ObjectId(), "role": "cashier", "username": "cashier1"}
+        with mock.patch.multiple(db, client=object(), custom_items=items, bills=saved), \
+                mock.patch.object(api, "current_user", return_value=user), \
+                mock.patch.object(api.killswitch, "state", return_value={"on": False}), \
+                mock.patch("server.settings.get", return_value=SETTINGS), \
+                mock.patch.object(bills, "_next_bill_number", return_value=1) as number:
+            def send(price):
+                body = {"items": [{"name": "Chicken Biryani", "price": price, "qty": 2, "category": "biryanis"}]}
+                return app.test_client().post("/api/bill", json=body, headers=headers)
+
+            refused = send(1)
+            self.assertEqual((refused.status_code, refused.get_json()["prices"]), (409, {"Chicken Biryani": 250}))
+            number.assert_not_called()
+            saved.insert_one.assert_not_called()
+            accepted = send(250)
+            self.assertEqual((accepted.status_code, accepted.get_json()["bill"]["total"]), (201, 500))
+
+
+class BillRegisterAccessTest(unittest.TestCase):
+    def test_only_an_admin_reads_past_bills(self):
+        app = Flask(__name__)
+        app.config["JWT_SECRET_KEY"] = "test-secret-key-long-enough-for-hs256-signing"
+        JWTManager(app)
+        app.register_blueprint(bills.bp)
+        with app.app_context():
+            headers = {"Authorization": f"Bearer {create_access_token(identity=str(ObjectId()))}"}
+        saved = mock.MagicMock()
+        saved.find.return_value.sort.return_value.limit.return_value = []
+        saved.find_one.return_value = None
+        for role, expected in (("cashier", [403, 403]), ("admin", [200, 404])):
+            with mock.patch.multiple(db, client=object(), bills=saved), \
+                    mock.patch.object(api, "current_user", return_value={"_id": ObjectId(), "role": role}), \
+                    mock.patch.object(api.killswitch, "state", return_value={"on": False}):
+                got = [app.test_client().get(path, headers=headers).status_code
+                       for path in ("/api/bills", f"/api/bill/{ObjectId()}")]
+            self.assertEqual(got, expected, role)
 
 
 class BillListLimitTest(unittest.TestCase):

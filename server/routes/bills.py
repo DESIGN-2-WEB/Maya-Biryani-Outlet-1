@@ -11,9 +11,9 @@ from bson.objectid import ObjectId
 from pymongo import ReturnDocument
 
 from server.db import BILL_RETENTION_DAYS
-from server.roles import ADMIN, ROLES, granted
+from server.roles import ADMIN, ROLES
 from server.timeutil import as_utc, check_range, local_day_start, local_days, parse_day, to_iso, utc_now
-from server.validation import validate_bill
+from server.validation import CUSTOM_CATEGORY, check_prices, validate_bill
 
 logger = logging.getLogger(__name__)
 
@@ -85,6 +85,12 @@ def save_bill(user):
     if fields is None:
         return fail(error, 400)
 
+    menu = db.custom_items.find({}, {"name": 1, "category": 1, "is_group": 1, "price": 1, "group_prices": 1})
+    problem, prices = check_prices(fields["items"], menu, CUSTOM_CATEGORY)
+    if problem:
+        logger.warning("Bill refused for %s: %s", user.get("username"), problem)
+        return fail(problem, 409, prices=prices)
+
     number = _next_bill_number()
     now = utc_now()
     bill = {
@@ -131,14 +137,11 @@ def bills_query(args) -> tuple[dict, int]:
 
 
 @bp.get("/bills")
-@roles_required(*ROLES)
+@roles_required(ADMIN)
 @handle_errors
 def list_bills(user):
     """The bill register, newest first; Analytics asks for just the days it shows.
-    A date range is for Analytics, so only admins (and the sys admin) may ask
-    for one; others get the capped list of the newest bills."""
-    if (request.args.get("from") or request.args.get("to")) and user.get("role") not in granted([ADMIN]):
-        return fail("Access denied", 403)
+    A cashier's screens never show it, so only admins (and the sys admin) may."""
     try:
         query, limit = bills_query(request.args)
     except ValueError as exc:
@@ -153,7 +156,7 @@ def list_bills(user):
 
 
 @bp.get("/bill/<bill_id>")
-@roles_required(*ROLES)
+@roles_required(ADMIN)
 @handle_errors
 def get_bill(user, bill_id):
     bill = _find(bill_id)

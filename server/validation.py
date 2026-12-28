@@ -5,6 +5,8 @@ import math
 from server import settings
 
 MAX_ITEMS_PER_BILL = 200
+# The category one-off items from the + button are filed under.
+CUSTOM_CATEGORY = "custom"
 # Far above anything the restaurant sells; they stop a crafted request from
 # storing an amount or a text that breaks Analytics, reports and backups.
 MAX_PRICE = 1_000_000
@@ -58,6 +60,50 @@ def clean_items(raw) -> tuple[list | None, str]:
             line["category"] = category
         items.append(line)
     return items, ""
+
+
+def _menu_key(name) -> str:
+    """A name as the menu is searched: capitals and extra spaces do not count."""
+    return " ".join(str(name).split()).casefold()
+
+
+def menu_prices(menu_items) -> dict[str, dict]:
+    """What each line of a bill may cost: an ordinary item under its name, an
+    item with sizes under "name (size)", as the billing page writes them."""
+    prices = {}
+    for item in menu_items:
+        name = str(item.get("name", ""))
+        category = (item.get("category") or "other").strip().lower()
+        if item.get("is_group"):
+            sizes = {f"{name} ({size})": price for size, price in (item.get("group_prices") or {}).items()}
+        else:
+            sizes = {name: item.get("price")}
+        for line, price in sizes.items():
+            prices[_menu_key(line)] = {"price": parse_price(price or 0) or 0.0, "category": category}
+    return prices
+
+
+def check_prices(items: list, menu_items, custom_category: str) -> tuple[str, dict]:
+    """Compare a bill's lines with the menu, so a changed request cannot sell
+    an item at another price. Only one-off items keep the price that was typed.
+
+    Returns ``("", {})`` when all is right (each line then carries the menu's
+    category), otherwise a message and the right prices ``{name: price}``.
+    """
+    prices = menu_prices(menu_items)
+    changed = {}
+    for line in items:
+        known = prices.get(_menu_key(line["name"]))
+        if known is None:
+            if line.get("category") != custom_category:
+                return f"{line['name']} is no longer on the menu. Remove it from the bill and try again.", {}
+            continue
+        line["category"] = known["category"]
+        if round(line["price"], 2) != round(known["price"], 2):
+            changed[line["name"]] = known["price"]
+    if changed:
+        return f"The price of {', '.join(changed)} has changed. Check the new total, then print again.", changed
+    return "", {}
 
 
 def validate_bill(data: dict) -> tuple[dict | None, str]:

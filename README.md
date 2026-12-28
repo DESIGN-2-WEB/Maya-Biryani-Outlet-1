@@ -384,7 +384,8 @@ On the sys admin page, **Backup & restore**:
 - **Restore** one or several backup files at once (e.g. a year as two 6-month
   files). A restore never deletes anything: missing bills and accounts are
   added; menu items, categories and settings are put back as they were in the
-  file; existing accounts keep their passwords; bill numbering carries on; a
+  file; existing accounts keep their passwords, and one that comes back
+  needs a new password before it can sign in; bill numbering carries on; a
   sys admin account is never added. A copy of the current menu, settings and
   accounts is downloaded first, and the sys admin types `RESTORE` to confirm.
 
@@ -400,11 +401,13 @@ own, and a 6-month file is small.
 - **A sign-in lasts 7 days** (`JWT_EXPIRY_DAYS`).
 - **No other website may call the API** unless `CORS_ORIGINS` names it.
 - **Every API route that needs a sign-in checks the role** (`@roles_required`); the server
-  recalculates every bill's money.
+  recalculates every bill's money and checks each price against the menu. Only
+  one-off items (the + button) keep the price that was typed.
+- **A deleted account loses access within 2 seconds.**
 - **Sign-in attempt limits**: 5 wrong passwords per account and address, or 20
   per address, block sign-in for 15 minutes. The sys admin link has its own
   limit, including a pause for everyone after 25 wrong passwords in 15
-  minutes.
+  minutes. Changing a password allows 5 wrong current passwords in 15 minutes.
 - **The staff login list shows names only**, never email addresses.
 - **Changing a password signs out the account's other devices.**
 - **Viewable passwords** (sys admin only) are kept locked with
@@ -507,7 +510,7 @@ send `Authorization: Bearer <token>` from a sign-in.
 | PUT | `/api/categories-order` (Category view) | admin |
 | GET | `/api/bill-number` (next number, not used up) | staff |
 | POST | `/api/bill` (save a bill) | staff |
-| GET | `/api/bills`, `/api/bill/<id>` | staff |
+| GET | `/api/bills`, `/api/bill/<id>` | admin |
 | DELETE | `/api/bill/<id>/permanent-delete` | admin |
 | GET | `/api/reports/sales.xlsx?from=YYYY-MM-DD&to=YYYY-MM-DD` (up to 6 months) | admin |
 | GET | `/api/settings` (restaurant settings) | anyone |

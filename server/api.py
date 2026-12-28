@@ -53,10 +53,10 @@ def fail(message: str, status: int = 400, **extra):
     return jsonify(body), status
 
 
-# Signed-in users looked up in the last minute: saves a database round trip
-# (~90 ms) on almost every request. A changed role or a deleted account
-# takes effect within USER_CACHE_SECONDS.
-USER_CACHE_SECONDS = 60
+# Signed-in users looked up a moment ago: a page's several requests share one
+# database round trip (~90 ms). A changed role, password or deleted account
+# takes effect within USER_CACHE_SECONDS on every copy of the API.
+USER_CACHE_SECONDS = 2
 _user_cache: dict[str, tuple[float, dict]] = {}
 
 
@@ -81,7 +81,7 @@ def current_user() -> dict | None:
 
 def forget_user(identity: str) -> None:
     """Drop a user from the cache, so a deleted account or a new password
-    takes effect on its next request instead of up to a minute later."""
+    takes effect on its next request on this copy of the API."""
     _user_cache.pop(str(identity), None)
 
 
